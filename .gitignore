@@ -10,3 +10,9 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.*.example
+
+# Static build and local tests
+node_modules/
+dist/
+test-results/
+playwright-report/

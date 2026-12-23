@@ -1,27 +1,61 @@
 <p align="center">
-  <a href="https://github.com/Digital-Network-7/.github/blob/main/profile/README.zh-CN.md"><img src="https://raw.githubusercontent.com/Digital-Network-7/.github/main/profile/assets/DN7.svg" alt="DN7" width="72" height="72"></a>
+  <a href="https://github.com/Digital-Network-7"><img src="assets/dn7.svg" alt="DN7" width="72" height="72"></a>
 </p>
-<h1 align="center">DN7 Website · 官方网站</h1>
+<h1 align="center">DN7 官网</h1>
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-第七网络的官方网站，帮助访客了解产品功能、选择客户端并开始使用 DN7。
+第七网络的产品介绍站。访客可以切换浏览器工作台预览、对比规划中的个人方案、查阅本机运行指南，并通过开发日志追踪实际提交。站点输出为静态文件，无账户采集、支付或 DN7 Server 连接。
 
-> 当前处于规划阶段。下列功能是首阶段的设计目标，尚无可运行版本。
+## 本机运行
 
-## 首阶段计划
+准备 Node.js 24.17 或更高的 24.x 版本和 npm。
 
-- 结合客户端的使用场景，介绍 SSH 连接、SFTP 文件传输和服务器监控。
-- 对比 Free、Pro 和 Ultra 的个人权益、月付和年付价格。
-- 提供网页客户端和微信小程序入口，集中展示文档、更新日志和帮助信息。
+```sh
+npm ci --ignore-scripts
+npm run dev
+```
 
-## 选择客户端
+打开[中文首页](http://127.0.0.1:4174/)或[英文首页](http://127.0.0.1:4174/en/)。预览只监听本机回环地址。修改源文件后重新执行 `npm run build`，刷新浏览器即可查看新内容。
 
-在电脑上进行长时间操作时，可以从官网进入网页客户端。在手机上临时检查服务器时，可以查看小程序使用指南。两个客户端共用同一个 DN7 账户。
+| 内容               | 简体中文    | English        |
+| ------------------ | ----------- | -------------- |
+| 工作台与个人方案   | `/`         | `/en/`         |
+| 本地上手与组件文档 | `/guide/`   | `/en/guide/`   |
+| 开发日志           | `/updates/` | `/en/updates/` |
 
-## 相关项目
+[共用内容文件](src/content.mjs)集中维护价格、调度顺位和双语文案。[构建模板](src/render.mjs)输出完整 HTML，CSS 负责预览切换和月付、年付切换。浏览器脚本提供大图查看、保留页面锚点的语言切换和复制命令。关闭 JavaScript 仍可阅读指南、切换预览和比较方案。
 
-[DN7 Web App](https://github.com/Digital-Network-7/DN7-WebApp/blob/main/README.zh-CN.md) · [DN7 Mini App](https://github.com/Digital-Network-7/DN7-MiniApp/blob/main/README.zh-CN.md)
+## 验证
 
-[查看全部项目](https://github.com/Digital-Network-7/.github/blob/main/profile/README.zh-CN.md) · [提交问题或建议](https://github.com/Digital-Network-7/DN7-Website/issues)
+```sh
+npm run check
+npm test
+npm run build
+npx playwright install chromium firefox
+npm run e2e
+DN7_BROWSER=firefox npm run e2e
+```
+
+静态测试检查输出范围、双语页面、内部链接、锚点、价格、品牌文件和预览图尺寸。浏览器测试覆盖键盘操作、320 至 1440 像素布局、图片放大、复制命令、禁用脚本及自动化无障碍检查。设置 `DN7_BROWSER=chrome` 可以在隔离浏览器上下文使用本机 Chrome。测试无需真实账户或外部服务。
+
+## 重新生成产品预览
+
+SVG 母版和触控图标取自 [DN7 Design](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59)。当前截图使用 [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/1f484f8cc69ea7201fed6f33617c538e2834d5b85849178833262e8d6d970985) 渲染，设备、监控指标和终端输出全为合成样例。请勿使用个人工作台的截图。
+
+先安装同级 WebApp 的依赖，保持端口 5173 空闲，再在当前仓库运行以下命令。
+
+```sh
+npm run capture -- ../DN7-WebApp
+npm test
+npm run build
+```
+
+[预览工具](scripts/capture.mjs)生成临时构建，测试浏览器在本地提供全部 API 与 WebSocket 消息，整个流程不登录服务器。提交前请核对桌面与窄屏共十二张 PNG。持续集成直接使用已核对的图片。
+
+## 构建产物
+
+`npm run build` 将六个页面和静态资源写入 `dist/`。站点按域名根目录设计，需要目录索引支持。分发时使用新的输出目录，并以[构建清单](scripts/build.mjs)为准。预览进程只供本地开发，持续集成仅执行检查。
+
+[DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp) · [DN7 Design](https://github.com/Digital-Network-7/DN7-Design) · [全部项目](https://github.com/Digital-Network-7) · [反馈问题](https://github.com/Digital-Network-7/DN7-Website/issues)

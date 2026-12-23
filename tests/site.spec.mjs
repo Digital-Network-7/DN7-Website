@@ -1,0 +1,167 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { languages, pages, path, content, commands } from '../src/content.mjs'
+
+async function a11y(page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+}
+async function fits(page) {
+  expect(
+    await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth),
+  ).toBe(true)
+}
+async function photo(page, name) {
+  if (process.env.DN7_CAPTURE_TESTS === '1')
+    await page.screenshot({ path: 'test-results/' + name + '.png', animations: 'disabled' })
+}
+for (const lang of languages) {
+  const copy = content(lang)
+  for (const id of pages) {
+    test(lang + ' ' + id + ' stays local, accessible and responsive', async ({ page, baseURL }) => {
+      const unexpected = []
+      page.on('pageerror', (error) => unexpected.push(error.name))
+      page.on('request', (req) => {
+        if (!req.url().startsWith(baseURL + '/')) unexpected.push('remote')
+      })
+      page.on('response', (r) => {
+        if (r.status() !== 200) unexpected.push(r.status())
+      })
+      await page.goto(path(lang, id))
+      await expect(page.locator('html')).toHaveAttribute('lang', copy.locale)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      await fits(page)
+      await photo(page, lang + '-' + id)
+      await a11y(page)
+      for (const width of [1024, 820, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 850 })
+        await fits(page)
+        if (width === 390) {
+          await expect
+            .poll(() =>
+              page.evaluate(() =>
+                [...globalThis.document.images]
+                  .filter((img) => img.offsetWidth)
+                  .every((img) => img.complete && img.naturalWidth > 0),
+              ),
+            )
+            .toBe(true)
+          if (id === 'home')
+            await expect
+              .poll(() =>
+                page
+                  .locator('figure:visible img')
+                  .evaluate((img) => img.currentSrc.endsWith('terminal-small.png')),
+              )
+              .toBe(true)
+          await photo(page, lang + '-' + id + '-mobile')
+          await a11y(page)
+        }
+      }
+      expect(unexpected).toEqual([])
+    })
+  }
+  test(
+    lang + ' switches between app views, uses keyboard controls and enlarges the preview',
+    async ({ page }) => {
+      await page.goto(path(lang))
+      const visible = page.locator('figure:visible img')
+      await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-terminal.png')
+      await page.locator('#view-terminal').focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-agent.png')
+      await page.locator('.zoom:visible').click()
+      const box = page.getByRole('dialog')
+      await expect(box).toBeVisible()
+      await expect(box.getByRole('img')).toHaveAttribute(
+        'src',
+        '/assets/preview/' + lang + '-agent.png',
+      )
+      await a11y(page)
+      await page.keyboard.press('Escape')
+      await expect(box).not.toBeVisible()
+      await expect(page.locator('.zoom:visible')).toBeFocused()
+      await page.locator('label[for="view-devices"]').click()
+      await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-devices.png')
+      await page.setViewportSize({ width: 375, height: 810 })
+      await expect
+        .poll(() => visible.evaluate((img) => img.currentSrc.endsWith('devices-small.png')))
+        .toBe(true)
+      await page.locator('.hamburger summary').click()
+      await expect(page.locator('.hamburger nav')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.hamburger nav')).not.toBeVisible()
+    },
+  )
+  test(
+    lang + ' toggles actual prices and keeps the section when switching language',
+    async ({ page }) => {
+      await page.goto(path(lang) + '#plans')
+      await expect(page.locator('.cost:visible')).toHaveText([
+        '¥0 / ' + copy.month,
+        '¥0.99 / ' + copy.month,
+        '¥9.90 / ' + copy.month,
+      ])
+      await page.locator('label[for="annual"]').click()
+      await expect(page.locator('.cost:visible')).toHaveText([
+        '¥0 / ' + copy.year,
+        '¥9.90 / ' + copy.year,
+        '¥99 / ' + copy.year,
+      ])
+      await photo(page, lang + '-annual')
+      await page.locator('.language').click()
+      await expect(page).toHaveURL(new RegExp(path(lang === 'zh' ? 'en' : 'zh') + '#plans$'))
+    },
+  )
+}
+test('mobile navigation can reach the guide, copy commands and open the development log', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 700 })
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis.navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          globalThis.fixtureClipboard = text
+        },
+      },
+    })
+  })
+  await page.goto('/')
+  await page.locator('.hamburger summary').click()
+  await page.locator('.hamburger a[href="/guide/"]').click()
+  await page.locator('.copy').first().click()
+  expect(await page.evaluate(() => globalThis.fixtureClipboard)).toBe(commands.server)
+  await page.locator('.copy').last().click()
+  expect(await page.evaluate(() => globalThis.fixtureClipboard)).toBe(commands.web)
+  await page.locator('.bottom a[href="/updates/"]').click()
+  await expect(page.locator('.entries article')).toHaveCount(3)
+})
+test('primary product and pricing interactions work without scripts', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL })
+  try {
+    const page = await ctx.newPage()
+    await page.goto('/')
+    await page.locator('label[for="view-agent"]').click()
+    await expect(page.locator('figure:visible img')).toHaveAttribute(
+      'src',
+      '/assets/preview/zh-agent.png',
+    )
+    await page.locator('label[for="annual"]').click()
+    await expect(page.locator('.cost:visible')).toHaveCount(3)
+    await expect(page.locator('.year.cost').last()).toBeVisible()
+    await page.locator('.primary').click()
+    await expect(page.locator('pre')).toHaveCount(2)
+  } finally {
+    await ctx.close()
+  }
+})
+test('the local preview refuses unrelated paths and unsupported methods', async ({ request }) => {
+  expect((await request.get('/package.json')).status()).toBe(404)
+  expect((await request.get('/%2e%2e/.git/config')).status()).toBe(404)
+  expect((await request.post('/')).status()).toBe(405)
+  expect((await request.get('/', { headers: { host: 'invalid.example' } })).status()).toBe(421)
+})

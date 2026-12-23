@@ -1,0 +1,101 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { build, manifest } from '../scripts/build.mjs'
+import { languages, pages, path, plans, content, repository } from '../src/content.mjs'
+import { render } from '../src/render.mjs'
+
+test('the output file list excludes development scripts, configs and test data', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'dn7-site-test-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  assert.equal(await build(dir), 22)
+  const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
+    .filter((f) => f.isFile())
+    .map((f) => join(f.parentPath, f.name).slice(dir.length + 1))
+  assert.deepEqual(files.sort(), [...manifest].sort())
+  assert.equal(files.filter((name) => name.endsWith('.html')).length, 6)
+  for (const file of files) {
+    assert.ok(
+      /^(?:index\.html|(?:(?:en|guide|updates)\/){1,2}index\.html|site\.(?:css|js)|assets\/(?:apple-touch-icon\.png|dn7\.svg|preview\/(?:en|zh)-(?:devices|terminal|agent)(?:-small)?\.png))$/.test(
+        file,
+      ),
+      file,
+    )
+  }
+})
+
+for (const lang of languages)
+  for (const id of pages) {
+    test(lang + ' ' + id + ' resolves every local asset and fragment, with no off-site assets', () => {
+      const source = render(lang, id)
+      assert.ok(source.includes('<html lang="' + content(lang).locale + '">'))
+      assert.equal((source.match(/<h1\b/g) ?? []).length, 1)
+      assert.ok(source.includes("default-src 'none'"))
+      assert.ok(!source.includes('undefined'))
+      const ids = [...source.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+      assert.equal(new Set(ids).size, ids.length)
+      for (const [, attribute, value] of source.matchAll(/\b(href|src|srcset)="([^"]+)"/g)) {
+        if (value.startsWith('https:')) {
+          assert.equal(attribute, 'href')
+          assert.ok(value === repository || value.startsWith(repository + '/'))
+          continue
+        }
+        assert.ok(value.startsWith('/') || value.startsWith('#'), value)
+        const [href, anchor] = value.split('#')
+        const destination = href || path(lang, id)
+        const file = destination.slice(1) + (destination.endsWith('/') ? 'index.html' : '')
+        assert.ok(manifest.includes(file), value)
+        if (anchor) {
+          const route = pages.find((page) => path(lang, page) === destination)
+          assert.ok(route)
+          assert.ok(render(lang, route).includes('id="' + anchor + '"'), value)
+        }
+      }
+      for (const locale of languages) {
+        assert.ok(
+          source.includes(
+            'rel="alternate" hreflang="' + content(locale).locale + '" href="' + path(locale, id) + '"',
+          ),
+        )
+      }
+    })
+  }
+
+test('the pricing grid preserves the reviewed CNY amounts and scheduling order', () => {
+  assert.deepEqual(
+    plans.map((p) => [p.name, p.month, p.year, p.speed, p.order]),
+    [
+      ['Free', '0', '0', 10, 3],
+      ['Pro', '0.99', '9.90', 30, 2],
+      ['Ultra', '9.90', '99', 30, 1],
+    ],
+  )
+  for (const lang of languages) {
+    const page = render(lang, 'home')
+    for (const label of content(lang).orders) assert.ok(page.includes(label))
+    assert.ok(page.includes(content(lang).plansNote))
+    assert.doesNotMatch(page, /checkout|purchase|lifetime|终身|立即购买/i)
+  }
+})
+test('brand sources are unchanged and previews are 2x PNGs in both orientations', async () => {
+  const expected = {
+    'dn7.svg': '409c5467e49583f1e25edf9b1dd1dcf4cabe2d18159d5dca979c8a839b0d0c12',
+    'apple-touch-icon.png': '302d7e9b361e4758813e602a045cad902efa81f9f9c85235ee22864fdbad852c',
+  }
+  for (const [file, hash] of Object.entries(expected))
+    assert.equal(
+      createHash('sha256')
+        .update(await readFile('assets/' + file))
+        .digest('hex'),
+      hash,
+    )
+  for (const file of manifest.filter((name) => name.includes('/preview/'))) {
+    const bytes = await readFile(file)
+    assert.equal(bytes.slice(0, 8).toString('hex'), '89504e470d0a1a0a')
+    const dimensions = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
+    assert.deepEqual(dimensions, file.endsWith('-small.png') ? [796, 1020] : [2160, 1240])
+  }
+})

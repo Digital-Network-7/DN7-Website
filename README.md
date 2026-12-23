@@ -1,27 +1,61 @@
 <p align="center">
-  <a href="https://github.com/Digital-Network-7"><img src="https://raw.githubusercontent.com/Digital-Network-7/.github/main/profile/assets/DN7.svg" alt="DN7" width="72" height="72"></a>
+  <a href="https://github.com/Digital-Network-7"><img src="assets/dn7.svg" alt="DN7" width="72" height="72"></a>
 </p>
 <h1 align="center">DN7 Website</h1>
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-The public site for Digital Network Seven. It will help visitors decide how to access their servers and get started with DN7.
+The public information site for Digital Network Seven. Visitors can explore the browser workspace, compare proposed personal plans, run the local build and follow development through links to individual commits. This repository serves static pages. It collects no account details, handles no payments and makes no connections to DN7 Server.
 
-> We are planning the first release. No runnable build is available yet.
+## Run locally
 
-## Planned features
+Use Node.js 24.17 or later in the 24.x series and npm.
 
-- Explain SSH access, SFTP transfers, and server monitoring with examples from the clients.
-- Compare the Free, Pro, and Ultra personal plans, including monthly and annual pricing.
-- Guide visitors to the browser app or WeChat Mini Program, with links to documentation, release notes, and support.
+```sh
+npm ci --ignore-scripts
+npm run dev
+```
 
-## Choosing a client
+Open [the English site](http://127.0.0.1:4174/en/) or [the Chinese site](http://127.0.0.1:4174/). The local preview binds to loopback only. Run `npm run build` again after editing files. The preview reads new versions on refresh.
 
-A visitor working at a desk can open the web app for a longer session. Someone checking a host from a phone can follow the mini program instructions. Both clients will use the same DN7 account.
+| Content                          | English        | Simplified Chinese |
+| -------------------------------- | -------------- | ------------------ |
+| Workspace previews and plans     | `/en/`         | `/`                |
+| Local setup and component guides | `/en/guide/`   | `/guide/`          |
+| Development log                  | `/en/updates/` | `/updates/`        |
 
-## Related projects
+[Shared content](src/content.mjs) supplies prices, traffic priority and copy for both languages. [Rendering](src/render.mjs) produces full HTML, with CSS controls for the workspace previews and billing periods. Small browser enhancements add image enlargement, language-aware fragments and command copying. The guide and comparisons work with JavaScript disabled.
 
-[DN7 Web App](https://github.com/Digital-Network-7/DN7-WebApp) · [DN7 Mini App](https://github.com/Digital-Network-7/DN7-MiniApp)
+## Verify
 
-[All DN7 projects](https://github.com/Digital-Network-7) · [Questions and suggestions](https://github.com/Digital-Network-7/DN7-Website/issues)
+```sh
+npm run check
+npm test
+npm run build
+npx playwright install chromium firefox
+npm run e2e
+DN7_BROWSER=firefox npm run e2e
+```
+
+Static checks cover file boundaries, both locales, local links, fragments, prices, icons and preview dimensions. Browser checks exercise keyboard navigation, screen sizes from 320 to 1440 pixels, zoom dialogs, copy actions, static fallbacks and automated accessibility rules. Set `DN7_BROWSER=chrome` to use an installed Chrome in an isolated context. No browser test depends on a live account or network service outside the local preview.
+
+## Refresh product previews
+
+The [brand sources](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59) provide the SVG master and Apple touch icon. The bundled screenshots were rendered from [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/1f484f8cc69ea7201fed6f33617c538e2834d5b85849178833262e8d6d970985) with synthetic devices, sample metrics and a scripted terminal transcript. Do not substitute personal workstation screenshots.
+
+Install the sibling WebApp dependencies first. Keep port 5173 free, then run the following from this repository.
+
+```sh
+npm run capture -- ../DN7-WebApp
+npm test
+npm run build
+```
+
+[The capture tool](scripts/capture.mjs) builds a disposable preview and supplies all API and WebSocket messages inside the test browser. It never signs into a host. Review the twelve desktop and narrow PNGs before committing. Workflow checks use the reviewed images directly.
+
+## Build output
+
+`npm run build` writes six pages and the corresponding static assets to `dist/`. A host must serve the site at its origin root with directory indexes. For distribution, use a fresh output directory and serve only the [build manifest](scripts/build.mjs). The preview process is a local development tool. CI performs verification only.
+
+[DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp) · [DN7 Design](https://github.com/Digital-Network-7/DN7-Design) · [All projects](https://github.com/Digital-Network-7) · [Feedback](https://github.com/Digital-Network-7/DN7-Website/issues)

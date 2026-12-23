@@ -1,0 +1,230 @@
+// Re-render the actual WebApp from public demonstration records. This tool
+// does not read any personal session or reuse a screenshot from a workstation.
+import { createRequire } from 'node:module'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
+import { chromium, expect } from '@playwright/test'
+
+const root = resolve(process.argv[2] ?? '../DN7-WebApp')
+const source = createRequire(join(root, 'package.json'))
+const { build, preview } = await import(pathToFileURL(source.resolve('vite')).href)
+const scratch = await mkdtemp(join(tmpdir(), 'dn7-capture-'))
+const endpoint = 'wss://relay.example.invalid/ws/v1/terminal'
+const origin = 'http://localhost:5173'
+const id = (n) => 'aaababab-1b2b-4c3c-a7a7-' + String(n).padStart(12, '0')
+const identity = { id: id(11), name: 'Studio key', username: 'deploy', kind: 'private_key', version: 1 }
+const account = { user: { id: id(17), email: 'demo@dn7.example', plan: 'free' }, csrf_token: 'fixture' }
+const agentId = id(32)
+const metrics = {
+  elapsed_ms: 30000,
+  cpu_busy_bp: 2480,
+  memory: { total_bytes: '17179869184', available_bytes: '10200547328' },
+  root_filesystem: {
+    total_bytes: '1099511627776',
+    used_bytes: '739808116736',
+    available_bytes: '359703511040',
+  },
+  network: {
+    received_bytes: '65089231441',
+    sent_bytes: '38039956090',
+    receive_bps: '18200000',
+    send_bps: '2740000',
+  },
+}
+
+function sources(zh) {
+  const devices = ['edge-01', 'web-prod', 'worker-03', 'api-staging', 'cache-dev'].map((name, i) => ({
+    id: id(i + 1),
+    name,
+    version: 1,
+    group: i < 3 ? (zh ? '生产环境' : 'Production') : zh ? '开发环境' : 'Development',
+    host: '192.0.2.' + (24 + i),
+    port: 22,
+    tags: i < 3 ? ['Linux', 'Production'] : ['Linux', 'Staging'],
+    identity_id: identity.id,
+  }))
+  return {
+    'auth/me': account,
+    identities: { items: [identity], next_cursor: null },
+    devices: { items: devices, next_cursor: null },
+    'agent/devices': {
+      enabled: true,
+      items: [
+        { device_id: id(21), agent_id: agentId, device_name: 'studio-nas', online: true, metrics },
+        { device_id: id(22), agent_id: id(33), device_name: 'home-lab', online: false },
+      ],
+    },
+    'sessions/capabilities': {
+      items: devices.map((device) => ({
+        device_id: device.id,
+        identity_id: identity.id,
+        device_version: 1,
+        identity_version: 1,
+        relay_url: endpoint,
+      })),
+    },
+  }
+}
+
+function output(host, narrow) {
+  const prompt = '\u001b[32mdeploy@' + host + '\u001b[0m:\u001b[34m~\u001b[0m$ '
+  const lines = [
+    prompt + 'uname -srm',
+    'Linux 6.8.0-55-generic x86_64',
+    '',
+    prompt + 'uptime -p',
+    'up 12 days, 4 hours, 27 minutes',
+    '',
+    prompt + 'df -h /',
+    narrow ? 'Filesystem    Size Used Avail Use%' : 'Filesystem      Size  Used Avail Use% Mounted on',
+    narrow ? '/dev/vda1      80G  19G   61G  24%' : '/dev/vda1        80G   19G   61G  24% /',
+    '',
+    ...(narrow ? [] : [prompt + 'systemctl is-active nginx', '\u001b[32mactive\u001b[0m', '']),
+    prompt + 'date -u',
+    'Wed Dec 23 08:30:00 UTC 2026',
+    '',
+    prompt,
+  ]
+  return Buffer.from(lines.join('\r\n'))
+}
+
+async function capture(browser, lang, narrow) {
+  const zh = lang === 'zh'
+  const ctx = await browser.newContext({
+    locale: zh ? 'zh-CN' : 'en-US',
+    deviceScaleFactor: 2,
+    viewport: narrow ? { width: 398, height: 510 } : { width: 1080, height: 620 },
+    serviceWorkers: 'block',
+  })
+  try {
+    const data = sources(zh)
+    const pending = new Map()
+    let seq = 100
+    const unexpected = []
+    await ctx.addInitScript(
+      (lang) => localStorage.setItem('dn7.language', lang === 'zh' ? 'zh-CN' : 'en'),
+      lang,
+    )
+    await ctx.route('**/*', async (route) => {
+      const url = new URL(route.request().url())
+      if (url.origin !== origin) {
+        unexpected.push('external')
+        return route.abort()
+      }
+      if (!url.pathname.startsWith('/api/')) return route.continue()
+      const path = url.pathname.slice('/api/v1/'.length)
+      if (Object.hasOwn(data, path)) return route.fulfill({ json: data[path] })
+      if (path === 'sessions' && route.request().method() === 'POST') {
+        const request = route.request().postDataJSON()
+        const session_id = id(seq++)
+        pending.set(session_id, request)
+        return route.fulfill({
+          status: 201,
+          json: {
+            session_id,
+            relay_url: endpoint,
+            ticket: 'fixture',
+            expires_at: '2099-01-01T00:00:00.000Z',
+          },
+        })
+      }
+      if (path.startsWith('sessions/') && route.request().method() === 'DELETE')
+        return route.fulfill({ status: 204 })
+      unexpected.push('route')
+      return route.abort()
+    })
+    await ctx.routeWebSocket('**/*', (socket) => {
+      if (socket.url() !== endpoint) {
+        unexpected.push('socket')
+        return socket.close()
+      }
+      socket.onMessage((raw) => {
+        if (typeof raw !== 'string') return
+        const message = JSON.parse(raw)
+        if (message.type !== 'session.attach') return
+        const { session_id } = message.payload
+        const request = pending.get(session_id)
+        const device = data.devices.items.find((entry) => entry.id === request.device_id)
+        socket.send(
+          JSON.stringify({
+            v: 1,
+            type: 'session.ready',
+            request_id: message.request_id,
+            payload: { session_id, ...request.terminal, output_window_bytes: 262144 },
+          }),
+        )
+        socket.send(output(device.name, narrow))
+      })
+    })
+    const page = await ctx.newPage()
+    page.setDefaultTimeout(7000)
+    page.on('pageerror', () => unexpected.push('render'))
+    await page.goto(origin)
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    const show = async (name) => {
+      if (narrow) await button(zh ? '显示列表' : 'Show list').click()
+      await page.locator('.node').filter({ hasText: name }).click()
+    }
+    async function shot(view) {
+      await page.evaluate(async () => {
+        await globalThis.document.fonts.ready
+      })
+      await page.screenshot({
+        path: 'assets/preview/' + lang + '-' + view + (narrow ? '-small' : '') + '.png',
+        animations: 'disabled',
+        caret: 'hide',
+      })
+    }
+    await expect(button(zh ? '连接' : 'Connect')).toBeVisible()
+    await shot('devices')
+    await show('studio-nas')
+    await expect(page.getByRole('main')).toContainText('18.2 Mbit/s')
+    await shot('agent')
+    for (const host of narrow ? ['edge-01'] : ['worker-03', 'edge-01']) {
+      await show(host)
+      await button(zh ? '连接' : 'Connect').click()
+      await expect(page.locator('.shell-session:visible .xterm-rows')).toContainText('deploy@' + host)
+    }
+    const matchesTheme = await page
+      .locator('.shell-session:visible .xterm-viewport')
+      .evaluate((element) => {
+        const fill = (node) => globalThis.getComputedStyle(node).backgroundColor
+        return fill(element) === fill(element.ownerDocument.documentElement)
+      })
+    expect(matchesTheme).toBe(true)
+    await shot('terminal')
+    expect(unexpected).toEqual([])
+  } finally {
+    await ctx.close()
+  }
+}
+
+try {
+  process.env.VITE_DN7_RELAY_ALLOWLIST = endpoint
+  const config = {
+    root,
+    mode: 'production',
+    envDir: false,
+    logLevel: 'warn',
+    build: { outDir: scratch, emptyOutDir: false },
+  }
+  await build(config)
+  const app = await preview(config)
+  try {
+    const browser = await chromium.launch({
+      channel: process.env.DN7_BROWSER === 'chrome' ? 'chrome' : undefined,
+    })
+    try {
+      for (const lang of ['zh', 'en'])
+        for (const narrow of [false, true]) await capture(browser, lang, narrow)
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await app.close()
+  }
+} finally {
+  await rm(scratch, { force: true, recursive: true })
+}
