@@ -115,8 +115,8 @@ export function content(lang) {
         label: t('设备管理', 'Devices'),
         icon: 'server',
         alt: t(
-          '按组整理 SSH 主机，查看地址、身份、用户名和标签。',
-          'A grouped SSH inventory with host, identity, username and tags.',
+          '设备树按组列出 SSH 主机和 Agent 设备，桌面详情显示已核对的主机指纹。',
+          'A grouped inventory of SSH hosts and Agents, with a reviewed fingerprint on the desktop.',
         ),
       },
     ],
@@ -218,6 +218,27 @@ export function content(lang) {
         ),
       ],
       [
+        t('SSH 主机指纹变了，怎么办？', 'What if the SSH host fingerprint changes?'),
+        t(
+          '先暂停连接。通过独立可信渠道核对主机、端口、登录身份和完整指纹。工作台显示运维人员预先配置的值。无法确认时取消操作。确认信任后，仍需单独发起终端或文件请求。',
+          'Pause the connection. Verify the host, port, login identity and full fingerprint through an independent trusted channel. The workspace shows a value supplied by an operator. Cancel if anything is unclear. After confirming trust, start the terminal or file operation separately.',
+        ),
+      ],
+      [
+        t('如何让另一台设备退出登录？', 'How do I sign out a different browser?'),
+        t(
+          '打开账户中的“账户安全”，选中另一份登录，核对浏览器、系统和时间，再选择“撤销登录”。该登录下的终端和文件授权会失效。选择“退出其他登录”并验证当前密码，可保留本机登录，退出其余所有登录。',
+          'Open Account security in your account. Check the browser, platform and time before choosing Revoke login. That login loses its terminal and file access. To keep only the current login, choose Sign out other logins and confirm your current password.',
+        ),
+      ],
+      [
+        t('修改 DN7 密码会影响 SSH 身份吗？', 'Does changing my DN7 password change SSH access?'),
+        t(
+          '先保存暂存下载。“修改密码”会退出所有浏览器，包括当前浏览器，并结束相关终端和文件授权。已保存的主机、身份引用和 Agent 配对仍会保留。主机本身的 SSH 密码或密钥不会随之更改。',
+          'Save any staged downloads first. Change password signs out every browser, including this one, and ends the associated terminal and file access. Saved hosts, identity references and paired Agents remain. The SSH password or key on the host stays unchanged.',
+        ),
+      ],
+      [
         t('Agent 在线和待命各表示什么？', 'What do online and standby mean?'),
         t(
           '在线表示 Server 最近收到设备心跳。待命已确认表示中继通道已就绪。两种状态都不会授予 SSH 或文件访问权限。',
@@ -247,6 +268,7 @@ export function content(lang) {
       ],
     ],
     verification: t('继续验证', 'Continue testing'),
+    verifyStack: t('按固定版本复验八个项目', 'Reproduce the eight-project checks'),
     verificationLead: t(
       '本地账户不会自动获得远程访问权限。按组件说明搭建受限测试环境，使用一次性凭据。',
       'A local account has no automatic remote access. Follow the component guides to set up an isolated environment with disposable credentials.',
@@ -275,6 +297,46 @@ export function content(lang) {
       'Follow the work verified in local test environments. Each entry links to the relevant code and its test scope.',
     ),
     changes: [
+      [
+        '2026-12-24',
+        'Server',
+        'a5eb1f5dc2005b87c9afd51ef7b4f61238c6c12ca0968519ff923ace8f3a2117',
+        t('在备份副本上演练升级', 'Rehearse a database upgrade'),
+        t(
+          '停机复制测试数据，在副本上核对两个账户、三份登录和关联资产。旧程序会拒绝新版数据库，恢复较早的备份可能带回当时的权限。',
+          'A test upgrade preserves two accounts, three logins and their saved records. The older binary refuses the newer database. Restoring an old backup can reinstate earlier permissions.',
+        ),
+      ],
+      [
+        '2026-12-24',
+        'MiniApp',
+        '422213f9b9506e66da53254a90e286f4d57083c441f0b2deadcaab1768d4e44b',
+        t('移动端复核主机指纹', 'Review mobile host key decisions'),
+        t(
+          '移动端逻辑已在 Node 中连接临时服务，验证复核、重新读取和撤回后的访问变化。微信环境和真机仍待验证。',
+          'The portable client checks a host fingerprint, rereads the decision and handles withdrawal against temporary services in Node. WeChat and physical device testing are pending.',
+        ),
+      ],
+      [
+        '2026-12-24',
+        'WebApp',
+        '885b986f0ac64efaad8b4dbbb3b19894899fa48a17ed41ee6fac6b413197626c',
+        t('管理浏览器登录', 'Manage browser logins'),
+        t(
+          '可以单独撤销另一份登录，或验证当前密码后退出其余登录。两个浏览器分别验证了终端撤销、修改密码后重新登录及文件下载。',
+          'Revoke one other login or confirm your current password to sign out the rest. Two isolated browser profiles exercise terminal retirement, sign-in after a password change and file download.',
+        ),
+      ],
+      [
+        '2026-12-24',
+        'WebApp',
+        '55d58f1771cdb3edf54d3076aac6f411c7e18572c8252b3ef45aa21d4ba39b76',
+        t('连接前核对 SSH 主机指纹', 'Review SSH host keys before connecting'),
+        t(
+          '需要复核的设备会显示预配置指纹。撤回信任后，终端和传输同时停止。即使再次信任相同指纹，旧标签也不能据此恢复授权。',
+          'Devices with review enabled show the proposed fingerprint. Withdrawing trust stops terminals and transfers. Trusting the same key again does not authorize an earlier tab.',
+        ),
+      ],
       [
         '2026-12-24',
         'WebApp',

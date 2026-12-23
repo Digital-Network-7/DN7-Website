@@ -80,7 +80,13 @@ for (const lang of languages) {
         const page = await ctx.newPage()
         await page.goto(path(lang, 'guide'))
         const list = page.locator('#questions details')
-        await expect(list).toHaveCount(5)
+        await expect(list).toHaveCount(8)
+        const link = page.getByRole('link', { name: copy.verifyStack })
+        await expect(link).toHaveAttribute(
+          'href',
+          'https://github.com/Digital-Network-7/.github/blob/main/verification/' +
+            (lang === 'zh' ? 'README.zh-CN.md' : 'README.md'),
+        )
         for (const [index, [question, answer]] of copy.questions.entries()) {
           const item = list.nth(index),
             summary = item.locator('summary')
@@ -99,6 +105,20 @@ for (const lang of languages) {
       }
     },
   )
+  // Axe requires script execution. Keep the script-free keyboard exercise
+  // separate so both the native fallback and the expanded content are tested.
+  test(lang + ' expanded answers remain accessible at desktop and mobile widths', async ({ page }) => {
+    await page.goto(path(lang, 'guide') + '#questions')
+    for (const summary of await page.locator('#questions summary').all()) {
+      await summary.click()
+    }
+    await expect(page.locator('#questions details[open]')).toHaveCount(8)
+    for (const width of [1366, 320]) {
+      await page.setViewportSize({ width, height: 720 })
+      await fits(page)
+      await a11y(page)
+    }
+  })
   for (const id of pages) {
     test(lang + ' ' + id + ' stays local, accessible and responsive', async ({ page, baseURL }) => {
       const unexpected = []

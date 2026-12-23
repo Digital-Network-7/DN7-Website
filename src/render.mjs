@@ -204,6 +204,7 @@ function guide(lang, c) {
  </section>
  <section id="docs"><h2>${c.verification}</h2><p>${c.verificationLead}</p>
  <ul class="resources">${c.resources.map(([project, summary, location = lang === 'zh' ? '/blob/main/README.zh-CN.md' : '']) => `<li><a href="${repository}/DN7-${project}${location}"><strong>DN7-${project}</strong><span>${summary}</span>${icon('external')}</a></li>`).join('')}</ul>
+ <p>${outside(repository + '/.github/blob/main/verification/' + (lang === 'zh' ? 'README.zh-CN.md' : 'README.md'), c.verifyStack)}</p>
  </section></div></div>${support(lang, c)}`
 }
 

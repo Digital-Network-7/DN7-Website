@@ -42,15 +42,18 @@ DN7_BROWSER=firefox npm run e2e
 
 ## 重新生成产品预览
 
-SVG 母版和触控图标取自 [DN7 Design](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59)。当前截图使用 [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/a0485c56863625ca69afbfaa0952744d3164e413b47c41996db271ceea09de77) 渲染，设备、文件目录、监控指标和终端输出全为合成样例。请勿使用个人工作台的截图。
+SVG 母版和触控图标取自 [DN7 Design](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59)。当前截图使用 [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/885b986f0ac64efaad8b4dbbb3b19894899fa48a17ed41ee6fac6b413197626c) 渲染，设备、文件目录、监控指标和终端输出全为合成样例。请勿使用个人工作台的截图。
 
 先安装同级 WebApp 的依赖，保持端口 5173 空闲，再在当前仓库运行以下命令。
 
 ```sh
+npm run capture -- ../DN7-WebApp --check
 npm run capture -- ../DN7-WebApp
 npm test
 npm run build
 ```
+
+带 `--check` 的命令在内存中验证中英文桌面与窄屏画面，保留现有图片。省略该参数时，工具会先验证完整的 16 张预览，再写入文件。示例指纹由虚构的设备编号生成，桌面端展示已复核配置，窄屏展示分组设备列表。
 
 [预览工具](scripts/capture.mjs)生成临时构建，测试浏览器在本地提供全部 API 与 WebSocket 消息，整个流程不登录服务器。提交前请核对桌面与窄屏共十六张 PNG。持续集成直接使用已核对的图片。
 

@@ -113,6 +113,10 @@ test('four local previews and a chronological log of verified commits appear in 
       views.map((v) => v.id),
       ['terminal', 'files', 'agent', 'devices'],
     )
+    assert.equal(
+      new Set(changes.map(([, repository, sha]) => repository + '/' + sha)).size,
+      changes.length,
+    )
     const dates = Array.from(new Set(changes.map(([date]) => date)))
     assert.deepEqual(dates, dates.toSorted().reverse())
     const page = render(lang, 'updates')
