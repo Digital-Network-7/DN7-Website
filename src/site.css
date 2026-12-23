@@ -307,7 +307,11 @@ code {
   margin: 23px 0 22px;
 }
 :lang(en) .pitch h1 {
-  font-size: clamp(44px, 5.15vw, 80px);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, 'Liberation Sans', sans-serif;
+  /* The first column can be narrower than 6em at a viewport-based size.
+     Leave space for the full second line and cursor with wide fallback fonts. */
+  font-size: min(13.4cqi, clamp(44px, 5.15vw, 80px));
   line-height: 1.03;
   letter-spacing: -0.04em;
   word-spacing: 0.025em;

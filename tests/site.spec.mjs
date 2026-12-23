@@ -9,16 +9,32 @@ async function a11y(page) {
   expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
 }
 async function fits(page) {
-  const lines = await page
-    .locator('#headline')
-    .evaluateAll((items) =>
-      items.map((el) =>
-        Math.round(
-          el.getBoundingClientRect().height / parseFloat(globalThis.getComputedStyle(el).lineHeight),
-        ),
-      ),
-    )
-  if (lines.length) expect(lines).toEqual([2])
+  const headline = await page.locator('#headline').evaluateAll((items) =>
+    items.map((el) => {
+      const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } =
+        globalThis.getComputedStyle(el)
+      const rect = el.getBoundingClientRect()
+      return {
+        viewport: globalThis.innerWidth,
+        width: rect.width,
+        scrollWidth: el.scrollWidth,
+        fontFamily,
+        fontSize,
+        fontWeight,
+        lineHeight,
+        letterSpacing,
+        lines: Math.round(rect.height / parseFloat(lineHeight)),
+      }
+    }),
+  )
+  if (headline.length) {
+    const info = JSON.stringify(headline[0])
+    expect(
+      headline.map((h) => h.lines),
+      info,
+    ).toEqual([2])
+    expect(headline[0].scrollWidth, info).toBeLessThanOrEqual(Math.ceil(headline[0].width))
+  }
   expect(
     await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth),
   ).toBe(true)
@@ -45,7 +61,7 @@ for (const lang of languages) {
       await fits(page)
       await photo(page, lang + '-' + id)
       await a11y(page)
-      for (const width of [1024, 820, 768, 390, 320]) {
+      for (const width of [1280, 1141, 1024, 941, 940, 820, 768, 581, 580, 390, 380, 320]) {
         await page.setViewportSize({ width, height: 850 })
         await fits(page)
         if (id === 'home') {
@@ -197,4 +213,19 @@ test('the local preview refuses unrelated paths and unsupported methods', async 
   expect((await request.get('/%2e%2e/.git/config')).status()).toBe(404)
   expect((await request.post('/')).status()).toBe(405)
   expect((await request.get('/', { headers: { host: 'invalid.example' } })).status()).toBe(421)
+})
+test('English heading keeps both lines inside the column with wider fallback fonts', async ({
+  page,
+}) => {
+  await page.goto(path('en'))
+  for (const family of ['"DejaVu Sans", Verdana, sans-serif', 'monospace']) {
+    await page.locator('#headline').evaluate((el, font) => {
+      el.style.fontFamily = font
+      el.style.fontWeight = '700'
+    }, family)
+    for (const width of [1440, 1141, 1024, 941, 940, 580, 390, 320]) {
+      await page.setViewportSize({ width, height: 850 })
+      await fits(page)
+    }
+  }
 })
