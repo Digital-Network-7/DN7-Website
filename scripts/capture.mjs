@@ -13,6 +13,7 @@ const { build, preview } = await import(pathToFileURL(source.resolve('vite')).hr
 const scratch = await mkdtemp(join(tmpdir(), 'dn7-capture-'))
 const endpoint = 'wss://relay.example.invalid/ws/v1/terminal'
 const origin = 'http://localhost:5173'
+const files = 'https://files.example.invalid'
 const id = (n) => 'aaababab-1b2b-4c3c-a7a7-' + String(n).padStart(12, '0')
 const identity = { id: id(11), name: 'Studio key', username: 'deploy', kind: 'private_key', version: 1 }
 const account = { user: { id: id(17), email: 'demo@dn7.example', plan: 'free' }, csrf_token: 'fixture' }
@@ -55,6 +56,17 @@ function sources(zh) {
         { device_id: id(21), agent_id: agentId, device_name: 'studio-nas', online: true, metrics },
         { device_id: id(22), agent_id: id(33), device_name: 'home-lab', online: false },
       ],
+    },
+    'transfers/capabilities': {
+      items: devices.map((device) => ({
+        device_id: device.id,
+        identity_id: identity.id,
+        device_version: 1,
+        identity_version: 1,
+        relay_origin: files,
+        operations: ['list', 'download', 'upload'],
+        max_bytes: '67108864',
+      })),
     },
     'sessions/capabilities': {
       items: devices.map((device) => ({
@@ -101,6 +113,14 @@ async function capture(browser, lang, narrow) {
   try {
     const data = sources(zh)
     const pending = new Map()
+    const listing = new Set()
+    const entries = [
+      { kind: 'directory', name: zh ? '发布包' : 'releases' },
+      { kind: 'directory', name: zh ? '运行报告' : 'reports' },
+      { kind: 'file', name: 'deploy.yaml', bytes: '3584' },
+      { kind: 'file', name: 'edge-01.log', bytes: '1360486' },
+      { kind: 'file', name: 'readme.md', bytes: '2048' },
+    ]
     let seq = 100
     const unexpected = []
     await ctx.addInitScript(
@@ -109,6 +129,21 @@ async function capture(browser, lang, narrow) {
     )
     await ctx.route('**/*', async (route) => {
       const url = new URL(route.request().url())
+      if (url.origin === files && listing.has(url.pathname)) {
+        const headers = {
+          'Access-Control-Allow-Origin': origin,
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Authorization',
+        }
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+        if (route.request().method() === 'GET') {
+          listing.delete(url.pathname)
+          return route.fulfill({
+            json: { transfer_id: url.pathname.split('/').at(-1), entries },
+            headers,
+          })
+        }
+      }
       if (url.origin !== origin) {
         unexpected.push('external')
         return route.abort()
@@ -116,6 +151,26 @@ async function capture(browser, lang, narrow) {
       if (!url.pathname.startsWith('/api/')) return route.continue()
       const path = url.pathname.slice('/api/v1/'.length)
       if (Object.hasOwn(data, path)) return route.fulfill({ json: data[path] })
+      if (path === 'transfers' && route.request().method() === 'POST') {
+        const request = route.request().postDataJSON()
+        if (request.operation !== 'list' || request.path !== '') {
+          unexpected.push('file change')
+          return route.abort()
+        }
+        const transfer_id = id(seq++)
+        const path = '/transfer/v1/list/' + transfer_id
+        listing.add(path)
+        return route.fulfill({
+          status: 201,
+          json: {
+            transfer_id,
+            operation: 'list',
+            ticket: 'dn7f1_' + 'A'.repeat(43),
+            relay_url: files + path,
+            expires_at: '2099-01-01T00:00:00.000Z',
+          },
+        })
+      }
       if (path === 'sessions' && route.request().method() === 'POST') {
         const request = route.request().postDataJSON()
         const session_id = id(seq++)
@@ -195,6 +250,13 @@ async function capture(browser, lang, narrow) {
       })
     expect(matchesTheme).toBe(true)
     await shot('terminal')
+    // Preserve the desktop aspect ratio while leaving room for the dock.
+    if (!narrow) await page.setViewportSize({ width: 1296, height: 744 })
+    await button('SFTP · edge-01').click()
+    await expect(page.getByText('edge-01.log', { exact: true })).toBeVisible()
+    await expect(page.locator(narrow ? '.file-overlay' : '.file-dock')).toBeVisible()
+    await shot('files')
+    expect(listing.size).toBe(0)
     expect(unexpected).toEqual([])
   } finally {
     await ctx.close()
@@ -203,6 +265,7 @@ async function capture(browser, lang, narrow) {
 
 try {
   process.env.VITE_DN7_RELAY_ALLOWLIST = endpoint
+  process.env.VITE_DN7_TRANSFER_ALLOWLIST = files
   const config = {
     root,
     mode: 'production',

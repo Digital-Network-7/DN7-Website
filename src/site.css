@@ -294,8 +294,13 @@ code {
     #b2cdff 78%
   );
 }
+@media (min-width: 941px) {
+  .pitch {
+    container-type: inline-size;
+  }
+}
 .pitch h1 {
-  font-size: clamp(40px, 4.36vw, 66px);
+  font-size: min(13.4cqi, clamp(40px, 4.36vw, 66px));
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: -0.05em;
@@ -405,6 +410,9 @@ code {
   width: 15px;
   height: 15px;
 }
+.view-compact {
+  display: none;
+}
 .choice + label:hover {
   color: white;
   background: #f2f7ff0f;
@@ -426,6 +434,7 @@ code {
 .shot {
   display: none;
 }
+#view-files:checked ~ .shots [data-view='files'],
 #view-agent:checked ~ .shots [data-view='agent'],
 #view-terminal:checked ~ .shots [data-view='terminal'],
 #view-devices:checked ~ .shots [data-view='devices'] {
@@ -804,6 +813,13 @@ pre {
 .under .text-link {
   margin-top: 0;
 }
+.entries article + time {
+  display: block;
+  margin-top: 36px;
+}
+.routes p + p {
+  margin-top: 12px;
+}
 .entries time {
   font-size: 15px;
   color: var(--dim);
@@ -1112,6 +1128,12 @@ pre {
   }
 }
 @media (max-width: 380px) {
+  .view-label {
+    display: none;
+  }
+  .view-compact {
+    display: inline;
+  }
   .choice + label {
     font-size: 11px;
     padding-inline: 6px;

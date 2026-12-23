@@ -42,7 +42,7 @@ Static checks cover file boundaries, both locales, local links, fragments, price
 
 ## Refresh product previews
 
-The [brand sources](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59) provide the SVG master and Apple touch icon. The bundled screenshots were rendered from [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/1f484f8cc69ea7201fed6f33617c538e2834d5b85849178833262e8d6d970985) with synthetic devices, sample metrics and a scripted terminal transcript. Do not substitute personal workstation screenshots.
+The [brand sources](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59) provide the SVG master and Apple touch icon. The bundled screenshots were rendered from [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/a0485c56863625ca69afbfaa0952744d3164e413b47c41996db271ceea09de77) with synthetic devices, folder entries, metrics and a scripted terminal transcript. Do not substitute personal workstation screenshots.
 
 Install the sibling WebApp dependencies first. Keep port 5173 free, then run the following from this repository.
 
@@ -52,7 +52,7 @@ npm test
 npm run build
 ```
 
-[The capture tool](scripts/capture.mjs) builds a disposable preview and supplies all API and WebSocket messages inside the test browser. It never signs into a host. Review the twelve desktop and narrow PNGs before committing. Workflow checks use the reviewed images directly.
+[The capture tool](scripts/capture.mjs) builds a disposable preview and supplies all API and WebSocket messages inside the test browser. It never signs into a host. Review the sixteen desktop and narrow PNGs before committing. Workflow checks use the reviewed images directly.
 
 ## Build output
 

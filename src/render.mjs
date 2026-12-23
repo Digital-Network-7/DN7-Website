@@ -1,6 +1,7 @@
 import { content, path, plans, repository, issueTracker } from './content.mjs'
 const icons = {
   terminal: 'M4 5l7 7-7 7 M13 19h7',
+  folder: 'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18',
   activity: 'M2 12h5l3.5-9 4 18 3-9H22',
   server: 'M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1',
   arrow: 'M4 12h16 M13 5l7 7-7 7',
@@ -76,10 +77,10 @@ function preview(lang, c) {
   const selectors = c.views
     .map(
       (
-        { id, label, icon: name },
+        { id, label, compact, icon: name },
         i,
       ) => `<input class="choice" type="radio" name="screen" value="${id}" id="view-${id}"${i ? '' : ' checked'}>
- <label for="view-${id}">${icon(name)}${label}</label>`,
+ <label for="view-${id}">${icon(name)}${compact ? `<span class="view-label">${label}</span><span class="view-compact">${compact}</span>` : label}</label>`,
     )
     .join('')
   return `<div class="showcase">
@@ -150,7 +151,7 @@ function architecture(lang, c) {
  <div class="routes">${c.routes
    .map(
      (route, i) => `<article>
- <h3>${route.name}</h3>${lanes[i]}<p>${route.description}</p>
+ <h3>${route.name}</h3>${lanes[i]}<p>${route.description}</p>${route.files ? `<p>${route.files}</p>` : ''}
  </article>`,
    )
    .join('')}</div>
@@ -204,21 +205,23 @@ function guide(lang, c) {
 }
 
 function changes(lang, c) {
+  const formatter = new Intl.DateTimeFormat(c.locale, { dateStyle: 'long', timeZone: 'UTC' })
+  const entries = c.changes
+    .map(([date, project, sha, title, body], index) => {
+      const stamp =
+        c.changes[index - 1]?.[0] === date
+          ? ''
+          : `<time datetime="${date}">${formatter.format(new Date(date))}</time>`
+      const source = outside(
+        repository + '/DN7-' + project + '/commit/' + sha,
+        c.viewCode + ' · ' + sha.slice(0, 7),
+      )
+      return `${stamp}<article><span>DN7-${project}</span><h2>${title}</h2><p>${body}</p>${source}</article>`
+    })
+    .join('')
   return `<div class="wrap reference">
  <div class="section-heading"><div class="eyebrow"><i></i>DN7 / Log</div><h1>${c.changesTitle}</h1><p class="lead">${c.changesLead}</p></div>
- <div class="entries"><time datetime="2026-12-23">${c.changeDate}</time>
- ${c.changes
-   .map(
-     ([
-       project,
-       sha,
-       title,
-       body,
-     ]) => `<article><span>DN7-${project}</span><h2>${title}</h2><p>${body}</p>
- ${outside(repository + '/DN7-' + project + '/commit/' + sha, c.viewCode + ' · ' + sha.slice(0, 7))}</article>`,
-   )
-   .join('')}
- </div></div>${support(lang, c)}`
+ <div class="entries">${entries}</div></div>${support(lang, c)}`
 }
 
 export function render(lang, page) {

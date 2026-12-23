@@ -11,7 +11,7 @@ import { render } from '../src/render.mjs'
 test('the output file list excludes development scripts, configs and test data', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'dn7-site-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
-  assert.equal(await build(dir), 22)
+  assert.equal(await build(dir), 26)
   const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
     .filter((f) => f.isFile())
     .map((f) => join(f.parentPath, f.name).slice(dir.length + 1))
@@ -19,7 +19,7 @@ test('the output file list excludes development scripts, configs and test data',
   assert.equal(files.filter((name) => name.endsWith('.html')).length, 6)
   for (const file of files) {
     assert.ok(
-      /^(?:index\.html|(?:(?:en|guide|updates)\/){1,2}index\.html|site\.(?:css|js)|assets\/(?:apple-touch-icon\.png|dn7\.svg|preview\/(?:en|zh)-(?:devices|terminal|agent)(?:-small)?\.png))$/.test(
+      /^(?:index\.html|(?:(?:en|guide|updates)\/){1,2}index\.html|site\.(?:css|js)|assets\/(?:apple-touch-icon\.png|dn7\.svg|preview\/(?:en|zh)-(?:devices|terminal|agent|files)(?:-small)?\.png))$/.test(
         file,
       ),
       file,
@@ -96,6 +96,34 @@ test('brand sources are unchanged and previews are 2x PNGs in both orientations'
     const bytes = await readFile(file)
     assert.equal(bytes.slice(0, 8).toString('hex'), '89504e470d0a1a0a')
     const dimensions = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]
-    assert.deepEqual(dimensions, file.endsWith('-small.png') ? [796, 1020] : [2160, 1240])
+    assert.deepEqual(
+      dimensions,
+      file.endsWith('-small.png')
+        ? [796, 1020]
+        : file.endsWith('-files.png')
+          ? [2592, 1488]
+          : [2160, 1240],
+    )
+  }
+})
+test('four local previews and a chronological log of verified commits appear in both languages', () => {
+  for (const lang of languages) {
+    const { views, changes } = content(lang)
+    assert.deepEqual(
+      views.map((v) => v.id),
+      ['terminal', 'files', 'agent', 'devices'],
+    )
+    const dates = Array.from(new Set(changes.map(([date]) => date)))
+    assert.deepEqual(dates, dates.toSorted().reverse())
+    const page = render(lang, 'updates')
+    assert.deepEqual(
+      [...page.matchAll(/<time datetime="([\d-]+)"/g)].map((m) => m[1]),
+      dates,
+    )
+    for (const [date, project, sha] of changes) {
+      assert.equal(new Date(date).toISOString().slice(0, 10), date)
+      assert.match(sha, /^[0-9a-f]{64}$/)
+      assert.ok(page.includes(repository + '/DN7-' + project + '/commit/' + sha))
+    }
   }
 })

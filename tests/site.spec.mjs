@@ -9,6 +9,16 @@ async function a11y(page) {
   expect(violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
 }
 async function fits(page) {
+  const lines = await page
+    .locator('#headline')
+    .evaluateAll((items) =>
+      items.map((el) =>
+        Math.round(
+          el.getBoundingClientRect().height / parseFloat(globalThis.getComputedStyle(el).lineHeight),
+        ),
+      ),
+    )
+  if (lines.length) expect(lines).toEqual([2])
   expect(
     await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth),
   ).toBe(true)
@@ -38,6 +48,20 @@ for (const lang of languages) {
       for (const width of [1024, 820, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 850 })
         await fits(page)
+        if (id === 'home') {
+          const labels = await page.locator('.preview label').evaluateAll((items) =>
+            items.map((el) => {
+              const b = el.getBoundingClientRect()
+              return { top: b.top, right: b.right }
+            }),
+          )
+          const zoom = await page.locator('.zoom:visible').boundingBox()
+          expect(new Set(labels.map((l) => l.top)).size).toBe(1)
+          expect(
+            labels.at(-1).right,
+            'Preview tab and zoom must not overlap at ' + width + 'px',
+          ).toBeLessThanOrEqual(zoom.x)
+        }
         if (width === 390) {
           await expect
             .poll(() =>
@@ -71,6 +95,10 @@ for (const lang of languages) {
       await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-terminal.png')
       await page.locator('#view-terminal').focus()
       await page.keyboard.press('ArrowRight')
+      await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-files.png')
+      await expect.poll(() => visible.evaluate((img) => img.naturalWidth)).toBe(2592)
+      await photo(page, lang + '-files')
+      await page.keyboard.press('ArrowRight')
       await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-agent.png')
       await page.locator('.zoom:visible').click()
       const box = page.getByRole('dialog')
@@ -89,6 +117,11 @@ for (const lang of languages) {
       await expect
         .poll(() => visible.evaluate((img) => img.currentSrc.endsWith('devices-small.png')))
         .toBe(true)
+      await page.locator('label[for="view-files"]').click()
+      await expect
+        .poll(() => visible.evaluate((img) => img.currentSrc.endsWith('files-small.png')))
+        .toBe(true)
+      await photo(page, lang + '-files-mobile')
       await page.locator('.hamburger summary').click()
       await expect(page.locator('.hamburger nav')).toBeVisible()
       await page.keyboard.press('Escape')
@@ -138,7 +171,7 @@ test('mobile navigation can reach the guide, copy commands and open the developm
   await page.locator('.copy').last().click()
   expect(await page.evaluate(() => globalThis.fixtureClipboard)).toBe(commands.web)
   await page.locator('.bottom a[href="/updates/"]').click()
-  await expect(page.locator('.entries article')).toHaveCount(3)
+  await expect(page.locator('.entries article')).toHaveCount(4)
 })
 test('primary product and pricing interactions work without scripts', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL })

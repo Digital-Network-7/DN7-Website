@@ -42,7 +42,7 @@ DN7_BROWSER=firefox npm run e2e
 
 ## 重新生成产品预览
 
-SVG 母版和触控图标取自 [DN7 Design](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59)。当前截图使用 [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/1f484f8cc69ea7201fed6f33617c538e2834d5b85849178833262e8d6d970985) 渲染，设备、监控指标和终端输出全为合成样例。请勿使用个人工作台的截图。
+SVG 母版和触控图标取自 [DN7 Design](https://github.com/Digital-Network-7/DN7-Design/tree/a08b6b35335f706abfa816cbaae995790c5f0d684acc158c2e7e0434ffdfbe59)。当前截图使用 [DN7 WebApp](https://github.com/Digital-Network-7/DN7-WebApp/tree/a0485c56863625ca69afbfaa0952744d3164e413b47c41996db271ceea09de77) 渲染，设备、文件目录、监控指标和终端输出全为合成样例。请勿使用个人工作台的截图。
 
 先安装同级 WebApp 的依赖，保持端口 5173 空闲，再在当前仓库运行以下命令。
 
@@ -52,7 +52,7 @@ npm test
 npm run build
 ```
 
-[预览工具](scripts/capture.mjs)生成临时构建，测试浏览器在本地提供全部 API 与 WebSocket 消息，整个流程不登录服务器。提交前请核对桌面与窄屏共十二张 PNG。持续集成直接使用已核对的图片。
+[预览工具](scripts/capture.mjs)生成临时构建，测试浏览器在本地提供全部 API 与 WebSocket 消息，整个流程不登录服务器。提交前请核对桌面与窄屏共十六张 PNG。持续集成直接使用已核对的图片。
 
 ## 构建产物
 

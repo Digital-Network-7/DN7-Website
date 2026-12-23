@@ -40,8 +40,8 @@ export function content(lang) {
     },
     description: {
       home: t(
-        '在浏览器中组织 SSH 主机与身份，使用多标签终端，配对 Agent 并查看设备状态。浏览 DN7 的本地测试构建、运行指南与个人方案。',
-        'Manage SSH hosts and identities, open terminal tabs, pair Agents and check device health from one browser workspace. Explore the local build and personal plan options.',
+        '管理 SSH 主机与身份，使用多标签终端、SFTP 文件传输和 Agent 设备监控。浏览 DN7 的本地测试构建、运行指南与个人方案。',
+        'Use SSH terminals, SFTP transfers and Agent monitoring in one browser workspace. Explore the local build and personal plan options.',
       ),
       guide: t(
         '在 macOS 或 Linux 上从源码启动 DN7 Server 与 WebApp，创建测试账户并了解如何验证终端和设备配对。',
@@ -74,8 +74,8 @@ export function content(lang) {
     connections: t('连接路径', 'Connections'),
     heading: t(['一个标签页', '管理多台服务器'], ['One tab for', 'your servers']),
     intro: t(
-      '在浏览器里切换 SSH 会话、管理登录身份，随时查看内网设备的运行状态。',
-      'Switch SSH sessions, organize hosts and identities, and check private devices from one browser workspace.',
+      '在浏览器里切换 SSH 会话、收发文件，随时查看内网设备的运行状态。',
+      'Switch SSH sessions, transfer files and check on private devices from one browser workspace.',
     ),
     availability: t('当前提供本地测试构建', 'Local test build available'),
     preview: t('工作台预览', 'Workspace preview'),
@@ -84,6 +84,7 @@ export function content(lang) {
       {
         id: 'terminal',
         label: t('SSH 终端', 'SSH terminal'),
+        compact: 'SSH',
         icon: 'terminal',
         alt: t(
           'SSH 终端显示主机的运行时长和磁盘使用量。',
@@ -91,8 +92,18 @@ export function content(lang) {
         ),
       },
       {
+        id: 'files',
+        label: 'SFTP',
+        icon: 'folder',
+        alt: t(
+          'SFTP 目录显示文件夹、文件大小和上传下载操作。',
+          'The SFTP panel shows folders, file sizes and transfer controls.',
+        ),
+      },
+      {
         id: 'agent',
         label: t('资源监控', 'Agent status'),
+        compact: t('监控', 'Agent'),
         icon: 'activity',
         alt: t(
           'Agent 设备面板显示 CPU、内存、根文件系统和网络速率。',
@@ -121,6 +132,10 @@ export function content(lang) {
       {
         name: t('多标签 SSH', 'Tabbed SSH'),
         tag: 'SSH',
+        files: t(
+          'SFTP 单独授权。关闭终端后文件任务仍可继续。上传只创建新文件，结果不明时可以先查状态。',
+          'SFTP has separate permissions. Transfers can continue after you close a terminal. Uploads create new files only. If a result is unclear, check its status.',
+        ),
         description: t(
           'Server 核对账户、设备和登录身份，签发一次性会话票据。浏览器通过获准的 Relay 连接目标主机，断线后不会重发按键。',
           'Server checks the account, device and identity, then issues a single-use ticket. An approved Relay connects to the SSH host. The browser never replays keystrokes after a disconnect.',
@@ -136,13 +151,10 @@ export function content(lang) {
       },
     ],
     trust: t(
-      'Relay 会处理终端内容。请只在你信任的环境中运行，使用测试账户和专用测试主机。',
-      'Relay handles terminal contents. Use the local build in a trusted environment with test accounts and dedicated test hosts.',
+      'Relay 会处理终端内容和传输的文件。请只在你信任的环境中运行，使用测试账户和专用测试主机。',
+      'Relay processes terminal sessions and transferred files. Use the local build in a trusted environment with test accounts and dedicated test hosts.',
     ),
-    roadmap: t(
-      'SFTP 文件传输与 Agent 远程终端仍在规划中。',
-      'SFTP transfers and remote shells through Agent are planned.',
-    ),
+    roadmap: t('通过 Agent 打开远程终端仍在规划中。', 'Remote shells through Agent are planned.'),
     plansTitle: t('个人方案', 'Personal plans'),
     plansIntro: t(
       '按月或按年订阅，系统自动分配中继线路。',
@@ -163,8 +175,8 @@ export function content(lang) {
     orders: t(['第一顺位', '第二顺位', '第三顺位'], ['First', 'Second', 'Third']),
     guideTitle: t('从本机开始。', 'Start on your machine.'),
     guideLead: t(
-      '先在本地运行 Server 和 WebApp。你可以注册测试账户、整理设备和身份。终端与 Agent 使用独立的联调环境。',
-      'Run Server and the Web App locally to register a test account and organize hosts and identities. SSH and Agent integration checks use separate environments.',
+      '先在本地运行 Server 和 WebApp。你可以注册测试账户、整理设备和身份。SSH、SFTP 与 Agent 需要单独的联调环境。',
+      'Run Server and the Web App locally to register a test account and organize hosts and identities. SSH, SFTP and Agent integration checks use separate environments.',
     ),
     prerequisites: t(
       '准备 macOS 或 Linux、支持 SHA-256 仓库的 Git、rustup、C 编译工具，以及 Node.js 24.17 或更高的 24.x 版本与 npm。使用空目录并保持 5173 与 18700 端口空闲。',
@@ -202,7 +214,7 @@ export function content(lang) {
       'A local account has no automatic remote access. Follow the component guides to set up an isolated environment with disposable credentials.',
     ),
     resources: [
-      ['WebApp', t('浏览器工作台与跨项目验收', 'Browser workspace and integration checks')],
+      ['WebApp', t('浏览器工作台及 SSH、SFTP 联调', 'Web App, SSH and SFTP checks')],
       ['Server', t('账户、设备与会话授权', 'Account, device and session authorization')],
       [
         'Relay',
@@ -214,7 +226,7 @@ export function content(lang) {
         t('本机配对与可撤销的设备安装', 'Local pairing and revocable installations'),
         t('/blob/main/tools/local/README.zh-CN.md', '/tree/main/tools/local'),
       ],
-      ['Core', t('终端和 Agent 协议', 'Terminal and Agent contracts')],
+      ['Core', t('SSH、SFTP 和 Agent 协议', 'SSH, SFTP and Agent contracts')],
     ],
     copy: t('复制命令', 'Copy commands'),
     copied: t('已复制', 'Copied'),
@@ -224,9 +236,19 @@ export function content(lang) {
       '这里记录已在隔离环境中验证的工作。查看对应代码，了解测试范围与当前限制。',
       'Follow the work verified in local test environments. Each entry links to the relevant code and its test scope.',
     ),
-    changeDate: t('2026 年 12 月 23 日', 'December 23, 2026'),
     changes: [
       [
+        '2026-12-24',
+        'WebApp',
+        'a0485c56863625ca69afbfaa0952744d3164e413b47c41996db271ceea09de77',
+        t('在终端旁浏览和传输文件', 'Browse files alongside your terminal'),
+        t(
+          'Chrome 和 Firefox 均已通过真实 OpenSSH SFTP 联调。测试逐字节核对空文件和多块数据，验证旧标签页无法覆盖同名文件，并检查取消后没有发布新文件。',
+          'Chrome and Firefox passed local OpenSSH SFTP checks. Empty and multi-chunk files matched byte for byte. A stale tab could not overwrite a file, and a cancelled upload left no new file.',
+        ),
+      ],
+      [
+        '2026-12-23',
         'WebApp',
         '9707672ef8de1b67f126b04ee1021161def28af79b0b79cc466c8889c1b73615',
         t('Agent 进入设备树', 'Agents join the device tree'),
@@ -236,6 +258,7 @@ export function content(lang) {
         ),
       ],
       [
+        '2026-12-23',
         'WebApp',
         '240efb52fded69687ded3a31afd773e2603bbfc3e3a67efac25119e9d1e077e8',
         t('从网页登录到 SSH 终端', 'From sign-in to an SSH terminal'),
@@ -245,6 +268,7 @@ export function content(lang) {
         ),
       ],
       [
+        '2026-12-23',
         'Core',
         'b3310a670f03ea0d3e3880190c32f097838a3177526867d751cb9a85af41bfd3',
         t('Agent V1 控制协议', 'Agent V1 control protocol'),
