@@ -57,6 +57,12 @@ function sources(zh) {
         { device_id: id(22), agent_id: id(33), device_name: 'home-lab', online: false },
       ],
     },
+    'agent/routes': {
+      items: [
+        { device_id: id(21), agent_id: agentId, ready: true },
+        { device_id: id(22), agent_id: id(33), ready: false },
+      ],
+    },
     'transfers/capabilities': {
       items: devices.map((device) => ({
         device_id: device.id,
@@ -119,7 +125,7 @@ async function capture(browser, lang, narrow) {
       { kind: 'directory', name: zh ? '运行报告' : 'reports' },
       { kind: 'file', name: 'deploy.yaml', bytes: '3584' },
       { kind: 'file', name: 'edge-01.log', bytes: '1360486' },
-      { kind: 'file', name: 'readme.md', bytes: '2048' },
+      ...(narrow ? [] : [{ kind: 'file', name: 'readme.md', bytes: '2048' }]),
     ]
     let seq = 100
     const unexpected = []
@@ -236,6 +242,7 @@ async function capture(browser, lang, narrow) {
     await shot('devices')
     await show('studio-nas')
     await expect(page.getByRole('main')).toContainText('18.2 Mbit/s')
+    await expect(page.locator('.agent-standby')).toHaveText(zh ? '待命已确认' : 'Standby confirmed')
     await shot('agent')
     for (const host of narrow ? ['edge-01'] : ['worker-03', 'edge-01']) {
       await show(host)
@@ -255,6 +262,7 @@ async function capture(browser, lang, narrow) {
     await button('SFTP · edge-01').click()
     await expect(page.getByText('edge-01.log', { exact: true })).toBeVisible()
     await expect(page.locator(narrow ? '.file-overlay' : '.file-dock')).toBeVisible()
+    await expect(page.locator('.file-limits')).toBeInViewport({ ratio: 1 })
     await shot('files')
     expect(listing.size).toBe(0)
     expect(unexpected).toEqual([])

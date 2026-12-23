@@ -68,6 +68,37 @@ async function photo(page, name) {
 }
 for (const lang of languages) {
   const copy = content(lang)
+  test(
+    lang + ' guide answers work by keyboard on narrow screens without scripts',
+    async ({ browser, baseURL }) => {
+      const ctx = await browser.newContext({
+        baseURL,
+        javaScriptEnabled: false,
+        viewport: { width: 320, height: 620 },
+      })
+      try {
+        const page = await ctx.newPage()
+        await page.goto(path(lang, 'guide'))
+        const list = page.locator('#questions details')
+        await expect(list).toHaveCount(5)
+        for (const [index, [question, answer]] of copy.questions.entries()) {
+          const item = list.nth(index),
+            summary = item.locator('summary')
+          await expect(summary).toHaveText(question)
+          await expect(item.locator('p')).toBeHidden()
+          await summary.focus()
+          await page.keyboard.press('Enter')
+          await expect(item.locator('p')).toBeVisible()
+          await expect(item.locator('p')).toHaveText(answer)
+        }
+        await fits(page)
+        await list.last().locator('summary').press('Space')
+        await expect(list.last().locator('p')).toBeHidden()
+      } finally {
+        await ctx.close()
+      }
+    },
+  )
   for (const id of pages) {
     test(lang + ' ' + id + ' stays local, accessible and responsive', async ({ page, baseURL }) => {
       const unexpected = []
@@ -197,7 +228,9 @@ test('mobile navigation can reach the guide, copy commands and open the developm
   await page.locator('.copy').last().click()
   expect(await page.evaluate(() => globalThis.fixtureClipboard)).toBe(commands.web)
   await page.locator('.bottom a[href="/updates/"]').click()
-  await expect(page.locator('.entries article')).toHaveCount(4)
+  const entries = content('zh').changes
+  await expect(page.locator('.entries article')).toHaveCount(entries.length)
+  await expect(page.locator('.entries article h2')).toHaveText(entries.map((entry) => entry[3]))
 })
 test('primary product and pricing interactions work without scripts', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL })

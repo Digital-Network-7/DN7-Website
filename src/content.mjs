@@ -106,8 +106,8 @@ export function content(lang) {
         compact: t('监控', 'Agent'),
         icon: 'activity',
         alt: t(
-          'Agent 设备面板显示 CPU、内存、根文件系统和网络速率。',
-          'Agent details showing CPU, memory, root filesystem usage and network rates.',
+          'Agent 设备面板显示待命状态、CPU、内存、根文件系统和网络速率。',
+          'Agent details showing standby status, CPU, memory, root filesystem usage and network rates.',
         ),
       },
       {
@@ -145,8 +145,8 @@ export function content(lang) {
         name: t('Agent 配对与监控', 'Agent pairing and monitoring'),
         tag: 'AGENT',
         description: t(
-          '在两端核对完整配对 ID 后确认绑定。Agent 主动报告在线状态和可选的 Linux 资源指标，管理员可更换或撤销安装。SSH 需单独授权。',
-          'Compare the full pairing ID on both screens before confirming. Agents report presence and optional Linux metrics. You can replace or revoke an installation. SSH requires separate approval.',
+          '核对两端的完整配对 ID 后确认绑定。查看在线与待命状态，按需采集 Linux 资源指标。可更换或撤销安装。',
+          'Match the full pairing ID on both screens. Check whether a device is online or on standby, and opt in to Linux metrics. You can replace or revoke an installation.',
         ),
       },
     ],
@@ -208,6 +208,44 @@ export function content(lang) {
         link: 'http://localhost:5173',
       },
     ],
+    questionsTitle: t('工作台常见问题', 'Workspace questions'),
+    questions: [
+      [
+        t('添加主机后，为什么没有连接按钮？', 'Why is Connect missing from my host?'),
+        t(
+          '先关联 SSH 身份。Server 还需授权当前账户、设备和身份，且设备与身份版本均须匹配。WebApp 只连接构建时批准的中继地址。SFTP 权限单独配置。',
+          'Link an SSH identity first. Server must authorize your account and the current versions of both the device and identity. WebApp connects only to relay addresses approved at build time. SFTP has its own permissions.',
+        ),
+      ],
+      [
+        t('Agent 在线和待命各表示什么？', 'What do online and standby mean?'),
+        t(
+          '在线表示 Server 最近收到设备心跳。待命已确认表示中继通道已就绪。两种状态都不会授予 SSH 或文件访问权限。',
+          'Online means Server received a recent heartbeat. Standby means the relay channel is ready. Neither status grants shell or file access.',
+        ),
+      ],
+      [
+        t('重新连接会重复上次的命令吗？', 'Will a reconnect repeat my last command?'),
+        t(
+          '选择重新连接后，工作台复核授权并打开新标签。旧标签保留在当前页面供查阅，按键和快捷指令不会重发。先检查远端任务状态，再决定是否继续。',
+          'Reconnect checks access again and opens a new tab. You can still read the old tab in the current page. Keystrokes and snippets are never replayed. Check the remote task before deciding what to do next.',
+        ),
+      ],
+      [
+        t('如何使用快捷指令？', 'How do I use snippets?'),
+        t(
+          '在侧栏保存单行文本。服务器以可读文本保存指令，请勿填写密钥或密码。在已连接的终端选择粘贴快捷指令，核对目标和全文后确认。工作台不会附加回车，某些终端程序仍会立即响应输入。',
+          'Save one line from the sidebar. Server stores snippets as readable text, so leave out secrets. Choose Paste snippet in a connected terminal, then check the target and full text before confirming. No Enter key is sent. Some programs can still act on input immediately.',
+        ),
+      ],
+      [
+        t('怎么查看本月用量？', 'Where can I check my monthly usage?'),
+        t(
+          '打开账户查看按 UTC 自然月统计的已确认用量。预留和待核实的流量单独列出。计量未启用或本月暂无任务记录时，用量留空。',
+          'Open your account to check confirmed usage for the UTC calendar month. Reserved and pending bytes appear separately. Usage stays blank when metering is off or there are no records this month.',
+        ),
+      ],
+    ],
     verification: t('继续验证', 'Continue testing'),
     verificationLead: t(
       '本地账户不会自动获得远程访问权限。按组件说明搭建受限测试环境，使用一次性凭据。',
@@ -237,6 +275,36 @@ export function content(lang) {
       'Follow the work verified in local test environments. Each entry links to the relevant code and its test scope.',
     ),
     changes: [
+      [
+        '2026-12-24',
+        'WebApp',
+        '382a8fc4bb21a99891671653a848c578302d8155bc032cdb8339c2f8e006cf35',
+        t('分开查看已确认与预留流量', 'Separate confirmed usage and reservations'),
+        t(
+          '账户按 UTC 自然月显示上传、下载和高速用量。预留和待核实的流量单独列出，可展开核对精确字节数。',
+          'The account view reports uploads, downloads and high-speed usage for the UTC calendar month. Reservations appear separately. Expand the breakdown to see exact byte counts.',
+        ),
+      ],
+      [
+        '2026-12-24',
+        'WebApp',
+        'afab08f85f1a31ed618ba88048d422ef6712060b389ecd43d74a5f995a2310ff',
+        t('断开后另开标签重连', 'Reconnect in a new tab'),
+        t(
+          '手动重连时重新核对账户、设备和身份，保留原标签的输出。窄屏提供终端快捷键，同名标签按序号区分。',
+          'Reconnect checks the account, device and identity again and keeps the old output in its tab. Narrow screens gain touch keys and tabs with the same name get distinct numbers.',
+        ),
+      ],
+      [
+        '2026-12-24',
+        'WebApp',
+        '91c96780e581652dec0d747782fb1f6acce57498a85e8260ba250b0144837b08',
+        t('先核对，再粘贴快捷指令', 'Review a snippet before pasting'),
+        t(
+          '个人指令库支持保存与搜索单行文本。在当前终端核对主机、身份和全文后才能粘贴。切到后台或会话结束时，预览自动失效。',
+          'Save and search single-line snippets. Review the host, identity and full text before pasting into the current terminal. The preview expires on leaving the page or ending the session.',
+        ),
+      ],
       [
         '2026-12-24',
         'WebApp',

@@ -742,6 +742,27 @@ code {
   color: var(--blue);
   margin-right: 13px;
 }
+#questions {
+  margin-bottom: 64px;
+}
+#questions details {
+  border-bottom: 1px solid var(--line);
+}
+#questions summary {
+  cursor: pointer;
+  padding: 18px 0;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 600;
+}
+#questions summary::marker,
+#questions summary:hover,
+#questions details[open] summary {
+  color: var(--blue);
+}
+#questions p {
+  padding-bottom: 22px;
+}
 .code {
   border: 1px solid #303a4f;
   background: #101723;

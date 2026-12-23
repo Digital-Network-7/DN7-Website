@@ -19,11 +19,11 @@ npm run dev
 
 Open [the English site](http://127.0.0.1:4174/en/) or [the Chinese site](http://127.0.0.1:4174/). The local preview binds to loopback only. Run `npm run build` again after editing files. The preview reads new versions on refresh.
 
-| Content                          | English        | Simplified Chinese |
-| -------------------------------- | -------------- | ------------------ |
-| Workspace previews and plans     | `/en/`         | `/`                |
-| Local setup and component guides | `/en/guide/`   | `/guide/`          |
-| Development log                  | `/en/updates/` | `/updates/`        |
+| Content                                         | English        | Simplified Chinese |
+| ----------------------------------------------- | -------------- | ------------------ |
+| Workspace previews and plans                    | `/en/`         | `/`                |
+| Local setup, workspace FAQ and component guides | `/en/guide/`   | `/guide/`          |
+| Development log                                 | `/en/updates/` | `/updates/`        |
 
 [Shared content](src/content.mjs) supplies prices, traffic priority and copy for both languages. [Rendering](src/render.mjs) produces full HTML, with CSS controls for the workspace previews and billing periods. Small browser enhancements add image enlargement, language-aware fragments and command copying. The guide and comparisons work with JavaScript disabled.
 

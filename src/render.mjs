@@ -199,6 +199,9 @@ function guide(lang, c) {
  </li>`,
    )
    .join('')}</ol>
+ <section id="questions"><h2>${c.questionsTitle}</h2>
+ ${c.questions.map(([question, answer]) => `<details><summary>${esc(question)}</summary><p>${esc(answer)}</p></details>`).join('')}
+ </section>
  <section id="docs"><h2>${c.verification}</h2><p>${c.verificationLead}</p>
  <ul class="resources">${c.resources.map(([project, summary, location = lang === 'zh' ? '/blob/main/README.zh-CN.md' : '']) => `<li><a href="${repository}/DN7-${project}${location}"><strong>DN7-${project}</strong><span>${summary}</span>${icon('external')}</a></li>`).join('')}</ul>
  </section></div></div>${support(lang, c)}`
