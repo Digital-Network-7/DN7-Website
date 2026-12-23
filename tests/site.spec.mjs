@@ -39,6 +39,29 @@ async function fits(page) {
     await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth),
   ).toBe(true)
 }
+async function previewFits(page, width) {
+  const labels = await page.locator('.preview label').evaluateAll((items) =>
+    items.map((el) => {
+      const box = el.getBoundingClientRect()
+      const style = globalThis.getComputedStyle(el)
+      return {
+        top: box.top,
+        right: box.right,
+        width: box.width,
+        font: style.fontFamily,
+        size: style.fontSize,
+      }
+    }),
+  )
+  const zoom = await page.locator('.zoom:visible').boundingBox()
+  const note =
+    'Preview tab and zoom must not overlap at ' + width + 'px ' + JSON.stringify({ labels, zoom })
+  expect(new Set(labels.map((l) => l.top)).size, note).toBe(1)
+  expect(labels.at(-1).right, note).toBeLessThanOrEqual(zoom.x)
+  const panel = await page.locator('.preview').boundingBox()
+  const frame = await page.locator('.shots').boundingBox()
+  expect(Math.abs(panel.width - frame.width), note).toBeLessThanOrEqual(3)
+}
 async function photo(page, name) {
   if (process.env.DN7_CAPTURE_TESTS === '1')
     await page.screenshot({ path: 'test-results/' + name + '.png', animations: 'disabled' })
@@ -64,20 +87,7 @@ for (const lang of languages) {
       for (const width of [1280, 1141, 1024, 941, 940, 820, 768, 581, 580, 390, 380, 320]) {
         await page.setViewportSize({ width, height: 850 })
         await fits(page)
-        if (id === 'home') {
-          const labels = await page.locator('.preview label').evaluateAll((items) =>
-            items.map((el) => {
-              const b = el.getBoundingClientRect()
-              return { top: b.top, right: b.right }
-            }),
-          )
-          const zoom = await page.locator('.zoom:visible').boundingBox()
-          expect(new Set(labels.map((l) => l.top)).size).toBe(1)
-          expect(
-            labels.at(-1).right,
-            'Preview tab and zoom must not overlap at ' + width + 'px',
-          ).toBeLessThanOrEqual(zoom.x)
-        }
+        if (id === 'home') await previewFits(page, width)
         if (width === 390) {
           await expect
             .poll(() =>
@@ -219,6 +229,9 @@ test('English heading keeps both lines inside the column with wider fallback fon
 }) => {
   await page.goto(path('en'))
   for (const family of ['"DejaVu Sans", Verdana, sans-serif', 'monospace']) {
+    await page.locator('.preview').evaluate((el, font) => {
+      el.style.fontFamily = font
+    }, family)
     await page.locator('#headline').evaluate((el, font) => {
       el.style.fontFamily = font
       el.style.fontWeight = '700'
@@ -226,6 +239,7 @@ test('English heading keeps both lines inside the column with wider fallback fon
     for (const width of [1440, 1141, 1024, 941, 940, 580, 390, 320]) {
       await page.setViewportSize({ width, height: 850 })
       await fits(page)
+      await previewFits(page, width)
     }
   }
 })
