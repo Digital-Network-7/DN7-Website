@@ -58,6 +58,7 @@ export function content(lang) {
       guide: t('快速上手', 'Get started'),
       updates: t('开发日志', 'Dev log'),
     },
+    app: t('内测应用', 'App (limited access)'),
     skip: t('跳到正文', 'Skip to content'),
     menu: t('菜单', 'Menu'),
     navigate: t('主导航', 'Main navigation'),
@@ -77,7 +78,10 @@ export function content(lang) {
       '在浏览器里切换 SSH 会话、收发文件，随时查看内网设备的运行状态。',
       'Switch SSH sessions, transfer files and check on private devices from one browser workspace.',
     ),
-    availability: t('当前提供本地测试构建', 'Local test build available'),
+    availability: t(
+      '在线工作台仅供内测，暂不对外开放注册。',
+      'The hosted workspace is in private testing. Public registration is closed.',
+    ),
     preview: t('工作台预览', 'Workspace preview'),
     demo: t('示例数据', 'Sample data'),
     views: [
@@ -157,8 +161,8 @@ export function content(lang) {
     roadmap: t('通过 Agent 打开远程终端仍在规划中。', 'Remote shells through Agent are planned.'),
     plansTitle: t('个人方案', 'Personal plans'),
     plansIntro: t(
-      '按月或按年订阅，系统自动分配中继线路。',
-      'Monthly or annual billing, with automatic relay selection.',
+      '计划提供月付和年付两种方式，由系统自动分配中继线路。',
+      'Planned options include monthly or annual billing with automatic relay selection.',
     ),
     plansNote: t(
       '方案与价格为规划值，单位为人民币。当前测试构建未开放付费订阅。',

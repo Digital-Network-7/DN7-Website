@@ -896,8 +896,6 @@ pre {
   .lead {
     line-height: 1.72;
   }
-}
-@media (max-width: 940px) {
   .bar {
     gap: 28px;
     min-height: 70px;
@@ -911,6 +909,8 @@ pre {
   .gh {
     padding-left: 16px;
   }
+}
+@media (max-width: 940px) {
   .stage {
     grid-template-columns: 1fr;
     gap: 39px;
@@ -966,8 +966,6 @@ pre {
   .cost small {
     display: inline;
   }
-}
-@media (max-width: 780px) {
   .nav,
   .tools .gh {
     display: none;
@@ -1025,6 +1023,8 @@ pre {
     width: 30px;
     height: 30px;
   }
+}
+@media (max-width: 780px) {
   .resources a {
     font-size: 14px;
   }

@@ -40,7 +40,13 @@ for (const lang of languages)
       for (const [, attribute, value] of source.matchAll(/\b(href|src|srcset)="([^"]+)"/g)) {
         if (value.startsWith('https:')) {
           assert.equal(attribute, 'href')
-          assert.ok(value === repository || value.startsWith(repository + '/'))
+          assert.ok(
+            value === repository ||
+              value.startsWith(repository + '/') ||
+              value === 'https://app.dn7.cn' ||
+              value === 'https://beian.miit.gov.cn/',
+            value,
+          )
           continue
         }
         assert.ok(value.startsWith('/') || value.startsWith('#'), value)
@@ -63,6 +69,22 @@ for (const lang of languages)
       }
     })
   }
+
+test('both menus link to the limited-access app and every footer carries the ICP filing', () => {
+  for (const lang of languages) {
+    for (const id of pages) {
+      const source = render(lang, id)
+      const menus = [...source.split('</header>')[0].matchAll(/<nav\b[^>]*>(.*?)<\/nav>/gs)]
+      assert.equal(menus.length, 2)
+      for (const [, menu] of menus) {
+        assert.ok(menu.includes('href="https://app.dn7.cn">' + content(lang).app))
+      }
+      const footer = source.split('<footer')[1]
+      assert.ok(footer.includes('href="https://beian.miit.gov.cn/">沪ICP备2026021336号</a>'))
+      if (id === 'home') assert.ok(source.includes(content(lang).availability))
+    }
+  }
+})
 
 test('the pricing grid preserves the reviewed CNY amounts and scheduling order', () => {
   assert.deepEqual(

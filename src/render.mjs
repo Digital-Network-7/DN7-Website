@@ -39,22 +39,24 @@ function header(lang, page, c) {
       return `<a href="${href}"${page === key ? ' aria-current="page"' : ''}>${title}</a>`
     })
     .join('')
+  const app = outside('https://app.dn7.cn', c.app)
   return `<a class="skip" href="#content">${c.skip}</a>
  <header class="mast"><div class="wrap bar">
  ${brand(lang)}
- <nav class="nav" aria-label="${c.navigate}">${links}</nav>
+ <nav class="nav" aria-label="${c.navigate}">${links}${app}</nav>
  <div class="tools">
  <a class="language" href="${path(other, page)}" lang="${other === 'en' ? 'en' : 'zh-CN'}" title="${c.languageLabel}">${icon('globe')}${c.switchLanguage}</a>
  ${outside(repository, 'GitHub', 'gh')}
  </div>
  <details class="hamburger"><summary aria-label="${c.menu}">${icon('menu')}${icon('close')}</summary>
- <nav aria-label="${c.navigate}">${links}${outside(repository, 'GitHub')}</nav>
+ <nav aria-label="${c.navigate}">${links}${app}${outside(repository, 'GitHub')}</nav>
  </details></div></header>`
 }
 
 function footer(lang, c) {
   return `<footer class="bottom"><div class="wrap footer">
- <div>${brand(lang)}<span>${c.name}</span></div>
+ <div>${brand(lang)}<span>${c.name}</span>
+ <a lang="zh-CN" href="https://beian.miit.gov.cn/">沪ICP备2026021336号</a></div>
  <nav><a href="${path(lang, 'guide')}#docs">${c.docs}</a>
  <a href="${path(lang, 'updates')}">${c.nav.updates}</a>
  ${outside(issueTracker, c.support)}${outside(repository, 'GitHub')}</nav>
