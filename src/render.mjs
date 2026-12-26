@@ -131,18 +131,18 @@ function hero(lang, c) {
 function architecture(lang, c) {
   const lane = (nodes) =>
     `<div class="lane">${nodes.map(([iconName, title]) => `<span>${icon(iconName)}${title}</span>`).join('<i aria-hidden="true"></i>')}</div>`
-  const lanes = [
-    lane([
+  const lanes = {
+    SSH: lane([
       ['browser', c.browser],
       ['route', 'Relay'],
       ['terminal', c.target],
     ]),
-    lane([
+    AGENT: lane([
       ['activity', c.agent],
       ['server', 'Server'],
       ['browser', c.browser],
     ]),
-  ]
+  }
   return `<section class="architecture" aria-labelledby="ways">
  <div class="wrap layout">
  <div class="section-heading">
@@ -152,8 +152,8 @@ function architecture(lang, c) {
  </div>
  <div class="routes">${c.routes
    .map(
-     (route, i) => `<article>
- <h3>${route.name}</h3>${lanes[i]}<p>${route.description}</p>${route.files ? `<p>${route.files}</p>` : ''}
+     (route) => `<article>
+ <h3>${route.name}</h3>${lanes[route.tag]}<p>${route.description}</p>${route.files ? `<p>${route.files}</p>` : ''}
  </article>`,
    )
    .join('')}</div>
@@ -196,7 +196,9 @@ function pricing(c) {
  <tr><th scope="row"><span class="month">${c.monthly}</span><span class="year">${c.yearly}</span></th>${plans.map(cell).join('')}</tr>
  <tr><th scope="row">${c.bandwidth}</th>${plans.map((p) => `<td>${c.bandwidthLabels[p.speed]}</td>`).join('')}</tr>
  <tr><th scope="row">${c.scheduling}</th>${plans.map((p) => `<td>${c.schedulingLabels[p.order]}</td>`).join('')}</tr>
+ <tr><th scope="row">${c.networks}</th>${plans.map((p) => `<td>${p.networks}</td>`).join('')}</tr>
  </tbody></table>
+ <p class="network-note">${c.networkPolicy}</p>
  </fieldset></div></section>`
 }
 function support(lang, c) {

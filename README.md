@@ -6,7 +6,7 @@
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-The public information site for Digital Network Seven. Visitors can explore the browser workspace, compare proposed personal plans, run the local build and follow development through links to individual commits. This repository serves static pages. It collects no account details, handles no payments and makes no connections to DN7 Server.
+The public information site for Digital Network Seven. Start with the Agent monitoring preview for public and private servers. SSH-only hosts support terminal and file operations. Visitors can explore the browser workspace, compare proposed personal plans, run the local build and follow development through links to individual commits. This repository serves static pages. It collects no account details, handles no payments and makes no connections to DN7 Server.
 
 ## Run locally
 

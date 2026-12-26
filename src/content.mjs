@@ -8,7 +8,7 @@ export function path(lang, page = 'home') {
 }
 
 export const plans = [
-  { name: 'Free', month: '0', year: '0', speed: 10, order: 3 },
+  { name: 'Free', month: '0', year: '0', speed: 10, order: 3, networks: 1 },
   {
     name: 'Pro',
     month: '2.99',
@@ -16,8 +16,9 @@ export const plans = [
     offer: { month: '0.99', year: '9.90', endsAt: '2027-07-01T00:00:00+08:00' },
     speed: 30,
     order: 2,
+    networks: 2,
   },
-  { name: 'Ultra', month: '9.90', year: '99', speed: 30, order: 1 },
+  { name: 'Ultra', month: '9.90', year: '99', speed: 30, order: 1, networks: 5 },
 ]
 
 export const commands = {
@@ -48,8 +49,8 @@ export function content(lang) {
     },
     description: {
       home: t(
-        '管理 SSH 主机与身份，使用多标签终端、SFTP 文件传输和 Agent 设备监控。浏览 DN7 的本地测试构建、运行指南与个人方案。',
-        'Use SSH terminals, SFTP transfers and Agent monitoring in one browser workspace. Explore the local build and personal plan options.',
+        '使用 DN7 Agent 管理公网和内网服务器，按授权查看 Linux 运行状态。按需使用 SSH 终端和 SFTP。了解本地构建和个人方案。',
+        'Manage public and private servers with DN7 Agent. Monitor Linux hosts with permission and use SSH or SFTP on demand. Explore the local build and personal plans.',
       ),
       guide: t(
         '在 macOS 或 Linux 上从源码启动 DN7 Server 与 WebApp，创建测试账户并了解如何验证终端和设备配对。',
@@ -83,8 +84,8 @@ export function content(lang) {
     connections: t('连接路径', 'Connections'),
     heading: t(['一个标签页', '管理多台服务器'], ['One tab for', 'your servers']),
     intro: t(
-      '在浏览器里切换 SSH 会话、收发文件，随时查看内网设备的运行状态。',
-      'Switch SSH sessions, transfer files and check on private devices from one browser workspace.',
+      '用 DN7 Agent 查看公网和内网服务器的运行状态。需要时，打开 SSH 终端或用 SFTP 传输文件。',
+      'Monitor public and private servers with DN7 Agent. Open an SSH terminal or transfer files with SFTP when you need to.',
     ),
     availability: t(
       '在线工作台仅供内测，暂不对外开放注册。',
@@ -93,25 +94,6 @@ export function content(lang) {
     preview: t('工作台预览', 'Workspace preview'),
     demo: t('示例数据', 'Sample data'),
     views: [
-      {
-        id: 'terminal',
-        label: t('SSH 终端', 'SSH terminal'),
-        compact: 'SSH',
-        icon: 'terminal',
-        alt: t(
-          'SSH 终端显示主机的运行时长和磁盘使用量。',
-          'An SSH terminal showing host uptime and disk usage.',
-        ),
-      },
-      {
-        id: 'files',
-        label: 'SFTP',
-        icon: 'folder',
-        alt: t(
-          'SFTP 目录显示文件夹、文件大小和上传下载操作。',
-          'The SFTP panel shows folders, file sizes and transfer controls.',
-        ),
-      },
       {
         id: 'agent',
         label: t('资源监控', 'Agent status'),
@@ -131,46 +113,72 @@ export function content(lang) {
           'A grouped inventory of SSH hosts and Agents, with a reviewed fingerprint on the desktop.',
         ),
       },
-    ],
-    routeHeading: t('两种接入方式，一棵设备树。', 'Two ways into one device tree.'),
-    routeLead: t(
-      '从主机地址开始，或让内网设备上的 Agent 主动连接 Server。',
-      'Start with an SSH address or let an Agent on a private device reach out to DN7 Server.',
-    ),
-    browser: t('浏览器', 'Browser'),
-    target: t('SSH 主机', 'SSH host'),
-    agent: t('内网设备', 'Private host'),
-    routes: [
       {
-        name: t('多标签 SSH', 'Tabbed SSH'),
-        tag: 'SSH',
-        files: t(
-          'SFTP 单独授权。关闭终端后文件任务仍可继续。上传只创建新文件，结果不明时可以先查状态。',
-          'SFTP has separate permissions. Transfers can continue after you close a terminal. Uploads create new files only. If a result is unclear, check its status.',
-        ),
-        description: t(
-          'Server 核对账户、设备和登录身份，签发一次性会话票据。浏览器通过获准的 Relay 连接目标主机，断线后不会重发按键。',
-          'Server checks the account, device and identity, then issues a single-use ticket. An approved Relay connects to the SSH host. The browser never replays keystrokes after a disconnect.',
+        id: 'terminal',
+        label: t('SSH 终端', 'SSH terminal'),
+        compact: 'SSH',
+        icon: 'terminal',
+        alt: t(
+          'SSH 终端显示用户手动查询运行时长与磁盘用量的结果。',
+          'An SSH terminal showing the results of manual uptime and disk queries.',
         ),
       },
       {
-        name: t('Agent 配对与监控', 'Agent pairing and monitoring'),
+        id: 'files',
+        label: 'SFTP',
+        icon: 'folder',
+        alt: t(
+          'SFTP 目录显示文件夹、文件大小和上传下载操作。',
+          'The SFTP panel shows folders, file sizes and transfer controls.',
+        ),
+      },
+    ],
+    routeHeading: t('先配对，再看状态。', 'Pair a server. Check its health.'),
+    routeLead: t(
+      '推荐安装 DN7 Agent。只需要命令行或文件传输时，也可单独使用 SSH 和 SFTP。以下为本地联调能力。',
+      'We recommend DN7 Agent. For terminal or file access alone, you can also use SSH and SFTP. These features are available in the local test environment.',
+    ),
+    browser: t('浏览器', 'Browser'),
+    target: t('SSH 主机', 'SSH host'),
+    agent: 'Agent',
+    routes: [
+      {
+        name: t('Agent 服务器管理', 'Server management with Agent'),
         tag: 'AGENT',
         description: t(
-          '核对两端的完整配对 ID 后确认绑定。查看在线与待命状态，按需采集 Linux 资源指标。可更换或撤销安装。',
-          'Match the full pairing ID on both screens. Check whether a device is online or on standby, and opt in to Linux metrics. You can replace or revoke an installation.',
+          'Agent 主动连接 Server。核对完整配对 ID 后，可查看在线和待命状态。开启采集后，可查看 Linux 主机的 CPU、内存、磁盘和网络速率。',
+          'Agent contacts Server. Match the pairing ID on both screens to view online and standby status. Opt in to see CPU, memory, disk usage and network rates on Linux.',
+        ),
+        files: t(
+          '历史性能、访问流量、告警和端口管理将由 Agent 提供。安装可撤销，失去授权后不会通过 SSH 补采。',
+          'Performance history, traffic reports, alerts and port controls are planned for Agent. Revoke the installation at any time. DN7 never switches to SSH to collect metrics.',
+        ),
+      },
+      {
+        name: t('按需使用 SSH 与 SFTP', 'SSH and SFTP on demand'),
+        tag: 'SSH',
+        description: t(
+          '普通 SSH 设备只提供终端和文件操作。先核对主机指纹，再分别授权终端和文件任务。断线后不会自动重发按键。',
+          'An SSH-only host provides terminal and file operations. Review the host key before granting separate access to terminal and file tasks. A reconnect never replays keystrokes.',
+        ),
+        files: t(
+          '关闭终端后，已授权的 SFTP 任务仍可继续。上传只创建新文件，响应中断时可先查结果。',
+          'An approved SFTP job can continue after the terminal closes. Uploads create new files only. You can check the outcome after a connection drops.',
         ),
       },
     ],
     trust: t(
-      'Relay 会处理终端内容和传输的文件。请只在你信任的环境中运行，使用测试账户和专用测试主机。',
-      'Relay processes terminal sessions and transferred files. Use the local build in a trusted environment with test accounts and dedicated test hosts.',
+      '本地测试中的 Relay 能读取终端和文件内容。请使用专用测试主机和临时凭据。',
+      'The local test Relay can read terminal and file content. Use dedicated test hosts and disposable credentials.',
     ),
-    roadmap: t('通过 Agent 打开远程终端仍在规划中。', 'Remote shells through Agent are planned.'),
+    roadmap: t(
+      '正式通道计划由客户端与设备端加密内容，Relay 仅转发密文。连接时刻、流量和路由仍可见，安全性也依赖你运行的客户端及其更新。',
+      'The planned transport encrypts content between the client and device. Relays will forward ciphertext but can still observe timing, volume and routes. Protection depends on the client build and its updates.',
+    ),
     plansTitle: t('个人方案', 'Personal plans'),
     plansIntro: t(
-      '计划提供月付和年付两种方式，由系统自动分配中继线路。',
-      'Planned options include monthly or annual billing with automatic relay selection.',
+      '支持月付或年付的方案正在规划中。系统分配中继线路，实际速率随节点负载变化。',
+      'Monthly and annual plans are proposed. DN7 assigns a relay automatically. Actual speeds vary with node load.',
     ),
     plansNote: t(
       '方案与价格为规划值，单位为人民币。当前测试构建未开放付费订阅。',
@@ -187,6 +195,11 @@ export function content(lang) {
     month: t('月', 'mo'),
     year: t('年', 'yr'),
     access: t('个人权益', 'Plan features'),
+    networks: t('私有网络', 'Private networks'),
+    networkPolicy: t(
+      '私网规划中，每网设备数不限。Free 仅可在中国大陆建网，Pro 和 Ultra 还可在境外建网。创建时选定区域，同一网络只能加入同区设备。',
+      'Planned private networks have no device limit. Free covers mainland China. Pro and Ultra also support networks outside mainland China. Choose a region at creation. Only devices in that region can join.',
+    ),
     bandwidth: t('带宽', 'Bandwidth'),
     bandwidthLabels: { 10: t('高速', 'High speed'), 30: t('极速', 'Ultra speed') },
     scheduling: t('调度', 'Scheduling'),
@@ -228,6 +241,20 @@ export function content(lang) {
     ],
     questionsTitle: t('工作台常见问题', 'Workspace questions'),
     questions: [
+      [
+        t('私网能连接哪些设备？', 'Which devices can share a private network?'),
+        t(
+          '私网功能仍在开发。规划中只有授权且通过同区核验的 Agent 可以互通，区域创建后不可更改。降级只冻结超出新方案或区域不符的网络，保留配置。',
+          'Private networks are in development. Only authorized Agents verified in the same region can communicate. The region is fixed at creation. A downgrade will freeze only excess or ineligible networks and preserve their settings.',
+        ),
+      ],
+      [
+        t('DN7 地址可以接收公网邮件吗？', 'Can a DN7 address receive public email?'),
+        t(
+          '公网收信仍关闭。本地收件箱需另外配置私有投递接口。使用已验证的辅助邮箱注册后，还需绑定验证器并确认保存了恢复码。',
+          'Public delivery is closed. The local inbox requires a private delivery adapter. After verifying an external address, bind an authenticator and confirm your saved recovery codes.',
+        ),
+      ],
       [
         t('添加主机后，为什么没有连接按钮？', 'Why is Connect missing from my host?'),
         t(
@@ -315,6 +342,26 @@ export function content(lang) {
       'Follow the work verified in local test environments. Each entry links to the relevant code and its test scope.',
     ),
     changes: [
+      [
+        '2026-12-26',
+        'WebApp',
+        '1b51c61efaa92417d00513d761aeba3b07806a4b0b4f725749cc27d5dcfe66b0',
+        t('在工作台阅读测试邮件', 'Read local mail in the workspace'),
+        t(
+          '浏览器联调覆盖验证器、收件、纯文本阅读与移除结果核对。附件保持隔离。',
+          'Browser checks cover authenticator setup, private receipt, plain text and removal reconciliation. Attachments remain quarantined.',
+        ),
+      ],
+      [
+        '2026-12-26',
+        'Server',
+        '11176668d88a5a3c62a2f15a02aeda0897ebf62bc28226e70a8a7056e45e7b1c',
+        t('将个人邮箱纳入 Server', 'Bring personal inboxes into Server'),
+        t(
+          '按永久账户和地址版本核对投递。读信要重新核对会话与授权，公网收信和注册保持关闭。',
+          'Local delivery checks the permanent account and address revision. Reading requires a live session and a separate unlock. Public receipt and registration remain closed.',
+        ),
+      ],
       [
         '2026-12-24',
         'Server',

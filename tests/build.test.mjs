@@ -148,7 +148,7 @@ test('four local previews and a chronological log of verified commits appear in 
     const { views, changes } = content(lang)
     assert.deepEqual(
       views.map((v) => v.id),
-      ['terminal', 'files', 'agent', 'devices'],
+      ['agent', 'devices', 'terminal', 'files'],
     )
     assert.equal(
       new Set(changes.map(([, repository, sha]) => repository + '/' + sha)).size,
@@ -166,5 +166,23 @@ test('four local previews and a chronological log of verified commits appear in 
       assert.match(sha, /^[0-9a-f]{64}$/)
       assert.ok(page.includes(repository + '/DN7-' + project + '/commit/' + sha))
     }
+  }
+})
+
+test('Agent leads the product and every preview links to its own connection path', () => {
+  assert.deepEqual(
+    plans.map((p) => p.networks),
+    [1, 2, 5],
+  )
+  for (const lang of languages) {
+    const page = render(lang, 'home')
+    const c = content(lang)
+    assert.equal(c.routes[0].tag, 'AGENT')
+    assert.match(page, /id="view-agent" checked/)
+    assert.ok(page.includes(c.networkPolicy))
+    const routes = [...page.matchAll(/<article>(.*?)<\/article>/gs)].map((m) => m[1])
+    assert.ok(routes[0].includes('Agent') && routes[0].includes('Server'))
+    assert.ok(routes[1].includes('Relay') && routes[1].includes('SSH'))
+    assert.ok(page.includes(c.trust) && page.includes(c.roadmap))
   }
 })

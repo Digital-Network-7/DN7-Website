@@ -1212,3 +1212,10 @@ pre {
     transition: none !important;
   }
 }
+
+.network-note {
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 18px 0 0;
+}

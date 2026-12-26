@@ -80,7 +80,7 @@ for (const lang of languages) {
         const page = await ctx.newPage()
         await page.goto(path(lang, 'guide'))
         const list = page.locator('#questions details')
-        await expect(list).toHaveCount(8)
+        await expect(list).toHaveCount(10)
         const link = page.getByRole('link', { name: copy.verifyStack })
         await expect(link).toHaveAttribute(
           'href',
@@ -112,7 +112,7 @@ for (const lang of languages) {
     for (const summary of await page.locator('#questions summary').all()) {
       await summary.click()
     }
-    await expect(page.locator('#questions details[open]')).toHaveCount(8)
+    await expect(page.locator('#questions details[open]')).toHaveCount(10)
     for (const width of [1366, 320]) {
       await page.setViewportSize({ width, height: 720 })
       await fits(page)
@@ -154,7 +154,7 @@ for (const lang of languages) {
               .poll(() =>
                 page
                   .locator('figure:visible img')
-                  .evaluate((img) => img.currentSrc.endsWith('terminal-small.png')),
+                  .evaluate((img) => img.currentSrc.endsWith('agent-small.png')),
               )
               .toBe(true)
           await photo(page, lang + '-' + id + '-mobile')
@@ -169,8 +169,12 @@ for (const lang of languages) {
     async ({ page }) => {
       await page.goto(path(lang))
       const visible = page.locator('figure:visible img')
+      await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-agent.png')
+      await page.locator('#view-agent').focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-devices.png')
+      await page.keyboard.press('ArrowRight')
       await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-terminal.png')
-      await page.locator('#view-terminal').focus()
       await page.keyboard.press('ArrowRight')
       await expect(visible).toHaveAttribute('src', '/assets/preview/' + lang + '-files.png')
       await expect.poll(() => visible.evaluate((img) => img.naturalWidth)).toBe(2592)
@@ -207,7 +211,7 @@ for (const lang of languages) {
   )
   const features =
     lang === 'zh'
-      ? ['带宽', '高速', '极速', '极速', '调度', '常规', '优先', '优先']
+      ? ['带宽', '高速', '极速', '极速', '调度', '常规', '优先', '优先', '私有网络', '1', '2', '5']
       : [
           'Bandwidth',
           'High speed',
@@ -217,6 +221,10 @@ for (const lang of languages) {
           'Standard',
           'Priority',
           'Priority',
+          'Private networks',
+          '1',
+          '2',
+          '5',
         ]
   const featureCells = (page) => page.locator('#plans tbody tr:not(:first-child) > :visible')
   test(lang + ' shows plan labels on mobile without scripts', async ({ browser, baseURL }) => {
