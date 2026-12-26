@@ -16,6 +16,24 @@ function localizeLink() {
 }
 localizeLink()
 window.addEventListener('hashchange', localizeLink)
+const offer = document.querySelector('.pricing .offer')
+if (offer) {
+  const end = Date.parse(offer.dataset.endsAt)
+  const regular = document.querySelector('.pricing .regular')
+  const discount = document.querySelector('.pricing .discount')
+  let timer
+  function updateOffer() {
+    clearTimeout(timer)
+    const remaining = end - Date.now()
+    regular.hidden = remaining > 0
+    discount.hidden = offer.hidden = remaining <= 0
+    // Recheck long offers daily to stay within the browser's timeout limit.
+    if (remaining > 0) timer = setTimeout(updateOffer, Math.min(remaining, 86400000))
+  }
+  updateOffer()
+  window.addEventListener('pageshow', updateOffer)
+  document.addEventListener('visibilitychange', updateOffer)
+}
 const dialog = document.querySelector('.lightbox')
 if (typeof dialog?.showModal === 'function') {
   const viewport = dialog.querySelector('.magnify')

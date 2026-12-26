@@ -91,13 +91,28 @@ test('the pricing grid preserves the reviewed CNY amounts and scheduling order',
     plans.map((p) => [p.name, p.month, p.year, p.speed, p.order]),
     [
       ['Free', '0', '0', 10, 3],
-      ['Pro', '0.99', '9.90', 30, 2],
+      ['Pro', '2.99', '29.90', 30, 2],
       ['Ultra', '9.90', '99', 30, 1],
     ],
   )
+  assert.deepEqual(plans[1].offer, {
+    month: '0.99',
+    year: '9.90',
+    endsAt: '2027-07-01T00:00:00+08:00',
+  })
   for (const lang of languages) {
     const page = render(lang, 'home')
-    for (const label of content(lang).orders) assert.ok(page.includes(label))
+    assert.match(
+      page,
+      lang === 'zh'
+        ? /2027年6月30日（含）.*2027年7月1日.*北京时间/
+        : /through June 30, 2027.*July 1, 2027.*Beijing time/,
+    )
+    const comparison = page.match(/<section id="plans".*?<\/section>/s)[0]
+    assert.doesNotMatch(
+      comparison,
+      /Mbps|顺位|第[一二三123]顺序|\b(first|second|third|[123](st|nd|rd))\b/i,
+    )
     assert.ok(page.includes(content(lang).plansNote))
     assert.doesNotMatch(page, /checkout|purchase|lifetime|终身|立即购买/i)
   }

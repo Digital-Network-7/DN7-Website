@@ -9,7 +9,14 @@ export function path(lang, page = 'home') {
 
 export const plans = [
   { name: 'Free', month: '0', year: '0', speed: 10, order: 3 },
-  { name: 'Pro', month: '0.99', year: '9.90', speed: 30, order: 2 },
+  {
+    name: 'Pro',
+    month: '2.99',
+    year: '29.90',
+    offer: { month: '0.99', year: '9.90', endsAt: '2027-07-01T00:00:00+08:00' },
+    speed: 30,
+    order: 2,
+  },
   { name: 'Ultra', month: '9.90', year: '99', speed: 30, order: 1 },
 ]
 
@@ -31,6 +38,7 @@ export const commands = {
 export function content(lang) {
   const zh = lang === 'zh'
   const t = (a, b) => (zh ? a : b)
+  const priority = t('优先', 'Priority')
   return {
     locale: t('zh-CN', 'en'),
     title: {
@@ -168,15 +176,21 @@ export function content(lang) {
       '方案与价格为规划值，单位为人民币。当前测试构建未开放付费订阅。',
       'Proposed prices in Chinese yuan. Paid subscriptions are unavailable in the current test build.',
     ),
+    proOffer: (discount, regular, through, from) =>
+      t(
+        `Pro 优惠价 ${discount}，有效至${through}（含）。${from}起恢复原价 ${regular}（北京时间）。`,
+        `The discounted Pro rate of ${discount} applies through ${through}. The regular rate of ${regular} resumes on ${from} (Beijing time).`,
+      ),
     monthly: t('月付', 'Monthly'),
     yearly: t('年付', 'Yearly'),
     period: t('计费周期', 'Billing period'),
     month: t('月', 'mo'),
     year: t('年', 'yr'),
     access: t('个人权益', 'Plan features'),
-    speed: t('高速带宽', 'High-speed bandwidth'),
-    priority: t('繁忙时调度顺位', 'Traffic priority under load'),
-    orders: t(['第一顺位', '第二顺位', '第三顺位'], ['First', 'Second', 'Third']),
+    bandwidth: t('带宽', 'Bandwidth'),
+    bandwidthLabels: { 10: t('高速', 'High speed'), 30: t('极速', 'Ultra speed') },
+    scheduling: t('调度', 'Scheduling'),
+    schedulingLabels: { 1: priority, 2: priority, 3: t('常规', 'Standard') },
     guideTitle: t('从本机开始。', 'Start on your machine.'),
     guideLead: t(
       '先在本地运行 Server 和 WebApp。你可以注册测试账户、整理设备和身份。SSH、SFTP 与 Agent 需要单独的联调环境。',

@@ -27,6 +27,16 @@ Open [the English site](http://127.0.0.1:4174/en/) or [the Chinese site](http://
 
 [Shared content](src/content.mjs) supplies prices, traffic priority and copy for both languages. [Rendering](src/render.mjs) produces full HTML, with CSS controls for the workspace previews and billing periods. Small browser enhancements add image enlargement, language-aware fragments and command copying. The guide and comparisons work with JavaScript disabled.
 
+## Personal plans
+
+The site shows only the bandwidth and scheduling labels. The values in parentheses below give the [configured bandwidth and scheduling order](src/content.mjs) when the network is busy.
+
+| Plan  | Bandwidth             | Scheduling        |
+| ----- | --------------------- | ----------------- |
+| Free  | High speed (10 Mbps)  | Standard (third)  |
+| Pro   | Ultra speed (30 Mbps) | Priority (second) |
+| Ultra | Ultra speed (30 Mbps) | Priority (first)  |
+
 ## Verify
 
 ```sh

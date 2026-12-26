@@ -205,24 +205,72 @@ for (const lang of languages) {
       await expect(page.locator('.hamburger nav')).not.toBeVisible()
     },
   )
-  test(
-    lang + ' toggles actual prices and keeps the section when switching language',
-    async ({ page }) => {
+  const features =
+    lang === 'zh'
+      ? ['带宽', '高速', '极速', '极速', '调度', '常规', '优先', '优先']
+      : [
+          'Bandwidth',
+          'High speed',
+          'Ultra speed',
+          'Ultra speed',
+          'Scheduling',
+          'Standard',
+          'Priority',
+          'Priority',
+        ]
+  const featureCells = (page) => page.locator('#plans tbody tr:not(:first-child) > :visible')
+  test(lang + ' shows plan labels on mobile without scripts', async ({ browser, baseURL }) => {
+    const page = await browser.newPage({
+      baseURL,
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 760 },
+    })
+    try {
       await page.goto(path(lang) + '#plans')
+      await expect(featureCells(page)).toHaveText(features)
+      await fits(page)
+    } finally {
+      await page.close()
+    }
+  })
+  test(
+    lang + ' switches Pro prices at Beijing midnight and keeps the section when switching language',
+    async ({ page }) => {
+      await page.clock.install({ time: new Date('2027-06-30T15:59:00Z') })
+      await page.clock.pauseAt(new Date('2027-06-30T15:59:59.999Z'))
+      await page.goto(path(lang) + '#plans')
+      await expect(featureCells(page)).toHaveText(features)
+      const terms = page.locator('.offer span:visible')
+      await expect(terms).toHaveText(/¥0\.99.*¥2\.99/)
       await expect(page.locator('.cost:visible')).toHaveText([
         '¥0 / ' + copy.month,
         '¥0.99 / ' + copy.month,
         '¥9.90 / ' + copy.month,
       ])
       await page.locator('label[for="annual"]').click()
+      await expect(terms).toHaveText(/¥9\.90.*¥29\.90/)
       await expect(page.locator('.cost:visible')).toHaveText([
         '¥0 / ' + copy.year,
         '¥9.90 / ' + copy.year,
         '¥99 / ' + copy.year,
       ])
       await photo(page, lang + '-annual')
+      await page.clock.fastForward(1)
+      await expect(page.locator('.offer')).toBeHidden()
+      await expect(page.locator('.cost:visible')).toHaveText([
+        '¥0 / ' + copy.year,
+        '¥29.90 / ' + copy.year,
+        '¥99 / ' + copy.year,
+      ])
+      await page.setViewportSize({ width: 320, height: 760 })
+      await expect(featureCells(page)).toHaveText(features)
+      await fits(page)
+      await page.locator('label[for="monthly"]').click()
+      await expect(page.locator('.cost:visible').nth(1)).toHaveText('¥2.99 / ' + copy.month)
       await page.locator('.language').click()
       await expect(page).toHaveURL(new RegExp(path(lang === 'zh' ? 'en' : 'zh') + '#plans$'))
+      await expect(page.locator('.offer')).toBeHidden()
+      await expect(page.locator('.cost:visible').nth(1)).toContainText('¥2.99')
     },
   )
 }
@@ -262,7 +310,10 @@ test('primary product and pricing interactions work without scripts', async ({ b
       'src',
       '/assets/preview/zh-agent.png',
     )
+    const terms = page.locator('.offer span:visible')
+    await expect(terms).toHaveText(/¥0\.99.*2027年6月30日（含）.*2027年7月1日.*¥2\.99/)
     await page.locator('label[for="annual"]').click()
+    await expect(terms).toHaveText(/¥9\.90.*2027年6月30日（含）.*2027年7月1日.*¥29\.90/)
     await expect(page.locator('.cost:visible')).toHaveCount(3)
     await expect(page.locator('.year.cost').last()).toBeVisible()
     await page.locator('.primary').click()

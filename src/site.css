@@ -673,8 +673,14 @@ code {
   letter-spacing: 0;
   color: var(--soft);
 }
-#monthly:checked ~ table .year,
-#annual:checked ~ table .month {
+.offer {
+  width: 100%;
+  font-size: 14px;
+  color: var(--blue);
+  text-wrap: pretty;
+}
+#monthly:checked ~ * .year,
+#annual:checked ~ * .month {
   display: none;
 }
 .footer {

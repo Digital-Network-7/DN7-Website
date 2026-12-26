@@ -162,8 +162,24 @@ function architecture(lang, c) {
 }
 
 function pricing(c) {
-  const price = (entry, interval) =>
-    `<span class="cost ${interval}"><span>¥</span>${entry[interval]}<small> / ${c[interval]}</small></span>`
+  const pro = plans.find((plan) => plan.name === 'Pro')
+  const end = Date.parse(pro.offer.endsAt)
+  const date = new Intl.DateTimeFormat(c.locale, { dateStyle: 'long', timeZone: 'Asia/Shanghai' })
+  const terms = (interval) => {
+    const rate = (plan) => `¥${plan[interval]}/${c[interval]}`
+    return `<span class="${interval}">${c.proOffer(rate(pro.offer), rate(pro), date.format(end - 1), date.format(end))}</span>`
+  }
+  const prices = (entry) =>
+    ['month', 'year']
+      .map(
+        (interval) =>
+          `<span class="cost ${interval}"><span>¥</span>${entry[interval]}<small> / ${c[interval]}</small></span>`,
+      )
+      .join('')
+  const cell = (plan) =>
+    plan.offer
+      ? `<td><span class="regular">${prices(plan)}</span><span class="discount" hidden>${prices(plan.offer)}</span></td>`
+      : `<td>${prices(plan)}</td>`
   return `<section id="plans" aria-labelledby="plan-heading"><div class="wrap layout">
  <div class="section-heading"><div class="eyebrow"><i></i>Free / Pro / Ultra</div><h2 id="plan-heading">${c.plansTitle}</h2>
  <p>${c.plansIntro}</p><p class="fine">${c.plansNote}</p></div>
@@ -173,12 +189,13 @@ function pricing(c) {
  <label for="monthly">${c.monthly}</label>
  <input class="choice" type="radio" id="annual" name="interval">
  <label for="annual">${c.yearly}</label>
+ <p class="offer" data-ends-at="${pro.offer.endsAt}">${terms('month')}${terms('year')}</p>
  <table><caption class="sr">${c.plansTitle}</caption>
  <thead><tr><th scope="col">${c.access}</th>${plans.map((p) => `<th scope="col">${p.name}</th>`).join('')}</tr></thead>
  <tbody>
- <tr><th scope="row"><span class="month">${c.monthly}</span><span class="year">${c.yearly}</span></th>${plans.map((p) => `<td>${price(p, 'month')}${price(p, 'year')}</td>`).join('')}</tr>
- <tr><th scope="row">${c.speed}</th>${plans.map((p) => `<td>${p.speed} Mbps</td>`).join('')}</tr>
- <tr><th scope="row">${c.priority}</th>${plans.map((p) => `<td>${c.orders[p.order - 1]}</td>`).join('')}</tr>
+ <tr><th scope="row"><span class="month">${c.monthly}</span><span class="year">${c.yearly}</span></th>${plans.map(cell).join('')}</tr>
+ <tr><th scope="row">${c.bandwidth}</th>${plans.map((p) => `<td>${c.bandwidthLabels[p.speed]}</td>`).join('')}</tr>
+ <tr><th scope="row">${c.scheduling}</th>${plans.map((p) => `<td>${c.schedulingLabels[p.order]}</td>`).join('')}</tr>
  </tbody></table>
  </fieldset></div></section>`
 }
